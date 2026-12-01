@@ -1,0 +1,133 @@
+<title>ルークスとデリカミニどっち</title>
+<style>
+:root{--bg:#f6f4f1;--panel:#fffefc;--ink:#1c1a19;--dim:#6e6862;--line:#e2ded7;--accent:#b8422f}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#17161a;--panel:#201e23;--ink:#ece8e4;--dim:#9b948d;--line:#33303a;--accent:#e0705a}}
+:root[data-theme="dark"]{--bg:#17161a;--panel:#201e23;--ink:#ece8e4;--dim:#9b948d;--line:#33303a;--accent:#e0705a}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);margin:0;-webkit-text-size-adjust:100%;
+  font:16px/1.7 -apple-system,BlinkMacSystemFont,"Hiragino Sans","Yu Gothic UI",sans-serif}
+.wrap{max-width:1000px;margin:0 auto;padding:16px}
+h1{font-size:17px;margin:4px 0 14px;font-weight:600;letter-spacing:.02em}
+.meta{color:var(--dim);font-size:13px;font-weight:400;margin-left:8px}
+.stage{background:var(--panel);border:1px solid var(--line);border-radius:12px;position:relative;
+  min-height:40vh;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:46px 20px 26px;box-shadow:0 2px 14px rgba(0,0,0,.10)}
+#now{margin:0;text-align:center;white-space:pre-wrap;word-break:break-word;font-weight:700;
+  font-size:clamp(23px,5.4vw,42px);line-height:1.5;letter-spacing:.01em}
+#nextline{margin:16px 0 0;text-align:center;white-space:pre-wrap;word-break:break-word;
+  color:var(--dim);font-size:clamp(13px,2.8vw,17px);line-height:1.6}
+.badge{position:absolute;left:12px;top:12px;background:rgba(127,127,127,.16);color:var(--dim);
+  font-size:12px;padding:3px 9px;border-radius:20px;line-height:1.6;letter-spacing:.04em}
+.bar{display:flex;align-items:center;gap:10px;margin:12px 0 6px;flex-wrap:wrap}
+button{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:8px;
+  padding:9px 14px;font-size:15px;cursor:pointer;font-family:inherit}
+button:active{transform:translateY(1px)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+button.play{background:var(--accent);color:#fff;border-color:transparent;min-width:80px;font-weight:600}
+.time{font-variant-numeric:tabular-nums;color:var(--dim);font-size:13px;margin-left:auto}
+input[type=range]{width:100%;accent-color:var(--accent)}
+.marks{position:relative;height:7px;margin:2px 0 14px}
+.marks i{position:absolute;top:0;width:1px;height:7px;background:var(--line)}
+.tabs{display:flex;gap:6px;margin:18px 0 10px;border-bottom:1px solid var(--line)}
+.tabs button{border:0;border-bottom:2px solid transparent;border-radius:0;background:none;
+  color:var(--ink);padding:7px 12px;font-weight:600}
+.list{max-height:46vh;overflow:auto;border:1px solid var(--line);border-radius:10px;background:var(--panel);
+  -webkit-overflow-scrolling:touch}
+.row{display:flex;gap:12px;padding:11px 14px;border-bottom:1px solid var(--line);cursor:pointer}
+.row:last-child{border-bottom:0}
+.row:hover{background:rgba(127,127,127,.07)}
+.row.on{background:rgba(184,66,47,.12)}
+.row b{color:var(--dim);font-variant-numeric:tabular-nums;font-weight:500;font-size:13px;
+  min-width:48px;flex:none;padding-top:2px}
+.row span{white-space:pre-wrap;flex:1;font-size:16px;line-height:1.65}
+.tip{color:var(--dim);font-size:12.5px;margin:10px 2px 0}
+@media(max-width:620px){.wrap{padding:10px}.time{font-size:12px}
+  .bar button{padding:9px 11px;font-size:14px}.stage{padding:42px 14px 22px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style>
+<div class="wrap">
+<h1 id="ttl"></h1>
+<div class="stage"><div class="badge" id="bdg"></div>
+  <p id="now"></p><p id="nextline"></p></div>
+<div class="bar">
+  <button class="play" id="pp">▶ 再生</button>
+  <button id="pv">◀ 前の字幕</button>
+  <button id="nx">次の字幕 ▶</button>
+  <button id="sp">等速</button>
+  <span class="time" id="tm">0:00 / 0:00</span>
+</div>
+<input type="range" id="sk" min="0" max="1000" value="0">
+<div class="marks" id="mk"></div>
+<div class="tabs"><button class="on">字幕</button></div>
+<div class="list" id="subs"></div>
+<p class="tip">スペース＝再生/停止　←→＝5秒送り　↑↓＝字幕送り。字幕をタップするとそこへ飛びます。</p>
+</div>
+<audio id="a" src="audio.mp3" preload="auto"></audio>
+<script>
+const D={"name": "ルークスとデリカミニどっち", "file": "122_ルークスとデリカミニどっち", "dur": 850.5333125, "segs": [], "subs": [{"t": 0.0, "x": "こんにちは、「となりの車屋さん」の店長です。"}, {"t": 3.0, "x": "今日は日産のルークスと三菱のデリカミニをくらべます。"}, {"t": 7.166666666666667, "x": "先に答えを言うと、町の中で乗るならルークスのXを勧めます。"}, {"t": 12.566666666666666, "x": "雪の多い土地や、冬の朝の寒さがこたえるかたにはデリカミニです。"}, {"t": 18.433333333333334, "x": "この2台は日産と三菱が一緒に作った兄弟の車です。"}, {"t": 23.466666666666665, "x": "顔つきはまるで違いますが、体の寸法やエンジンはほぼ同じです。"}, {"t": 28.5, "x": "ですから選ぶ時は兄弟でどこが違うかだけを見れば足ります。"}, {"t": 33.2, "x": "どちらも後ろのドアが横に滑って開く、背の高い軽自動車です。"}, {"t": 38.43333333333333, "x": "乗れるのは4人で、エンジンも同じ形が載っています。"}, {"t": 42.53333333333333, "x": "ターボの無い形は52馬力で、ターボ付きは64馬力です。"}, {"t": 48.4, "x": "今日はターボの無い手ごろな形どうしでくらべていきます。"}, {"t": 52.833333333333336, "x": "ルークスはXという形で、前のタイヤを回すものが178万900円です。"}, {"t": 59.766666666666666, "x": "デリカミニはGという形で、同じく前のタイヤを回すものが196万4600円です。"}, {"t": 67.43333333333334, "x": "どちらもメーカー希望小売価格で、消費税が入った値段です。"}, {"t": 72.1, "x": "差は18万3700円で、ルークスのほうが安くなります。"}, {"t": 76.93333333333334, "x": "この差に見合う違いがあるのかを順に見ていきましょう。"}, {"t": 82.73333333333333, "x": "まずは2台の生まれから見ていきます。"}, {"t": 85.6, "x": "2台は、日産と三菱が出し合って作った会社がまとめ役になっています。"}, {"t": 91.16666666666667, "x": "その会社の名前はNMKVと言います。"}, {"t": 94.9, "x": "今の形のルークスは、そのもとで日産が考えて作った軽自動車です。"}, {"t": 100.63333333333334, "x": "日産が新しいルークスを初めて見せたのは、2025年8月22日でした。"}, {"t": 107.76666666666667, "x": "値段を出して正式に発表したのが、2025年9月19日です。"}, {"t": 113.5, "x": "デリカミニの新しい形は、2025年10月29日に売り出されました。"}, {"t": 119.96666666666667, "x": "最初のデリカミニが売り出されたのは、2023年5月のことです。"}, {"t": 125.26666666666667, "x": "つまり今のデリカミニは2つ目の形にあたります。"}, {"t": 129.2, "x": "三菱によると、売り出す前の日までに1万台を超える注文が入りました。"}, {"t": 134.7, "x": "ひと月に売る計画は4000台だったので、その倍を超えています。"}, {"t": 139.63333333333333, "x": "ルークスは2026年11月19日に、もう一度手直しが入りました。"}, {"t": 146.03333333333333, "x": "この手直しで、Xにはいくつかの装備が新しく付くようになりました。"}, {"t": 150.96666666666667, "x": "一方のデリカミニは、売り出した時の値段のままです。"}, {"t": 154.93333333333334, "x": "今日の値段は、どちらも12月の初めにメーカーの表で見たものです。"}, {"t": 161.86666666666667, "x": "では外の大きさをくらべてみます。"}, {"t": 164.63333333333333, "x": "長さは3395ミリ、幅は1475ミリで、2台は同じです。"}, {"t": 171.8, "x": "前と後ろのタイヤの間の長さも、どちらも2495ミリです。"}, {"t": 178.16666666666666, "x": "屋根までの高さも、前のタイヤを回す形は2台とも1785ミリです。"}, {"t": 184.8, "x": "デリカミニに屋根の上の棒を付けると、1800ミリに伸びます。"}, {"t": 189.93333333333334, "x": "中の広さも3つの数字が2台でそろっています。"}, {"t": 193.83333333333334, "x": "中の長さは2315ミリで、中の幅は1335ミリです。"}, {"t": 200.06666666666666, "x": "天井までの高さは1400ミリあり、背の高いかたでも頭がつかえにくい作りです。"}, {"t": 206.4, "x": "日産によると、中の長さは前の形より115ミリ長くなりました。"}, {"t": 211.83333333333334, "x": "ルークスでは、後ろの席の膝の前に795ミリの空きがあります。"}, {"t": 217.6, "x": "その後ろの座席は、前と後ろに最大で320ミリ動かせます。"}, {"t": 223.2, "x": "重さも、ルークスのXとデリカミニのGはどちらも970キロです。"}, {"t": 229.2, "x": "燃費の試験の数字も、1リットルあたり21.0キロでそろっています。"}, {"t": 235.06666666666666, "x": "燃料のタンクも2台とも27リットル入ります。"}, {"t": 238.83333333333334, "x": "荷物を積む所の奥行きは、ルークスで最大675ミリあります。"}, {"t": 244.86666666666667, "x": "日産は48リットルの旅行かばんが4個積めると言っています。"}, {"t": 249.66666666666666, "x": "シルバーカーを積むかたは、お店で実物を載せてみてください。"}, {"t": 254.23333333333332, "x": "ここまで同じなら、走らせた時の差も小さいと考えてよいでしょう。"}, {"t": 260.7, "x": "次に値段の並びをもう少しくわしく見ます。"}, {"t": 264.06666666666666, "x": "ルークスにはXより安いSという形もあります。"}, {"t": 268.1333333333333, "x": "Sは167万2000円で、Xより10万8900円安くなります。"}, {"t": 274.3666666666667, "x": "ただしSは後ろのドアを手で開け閉めする形です。"}, {"t": 278.43333333333334, "x": "ドアを閉める最後の少しを、車が引き込んでくれる仕組みもSには付きません。"}, {"t": 284.46666666666664, "x": "70代のかたにSを勧めないのはこのためです。"}, {"t": 288.43333333333334, "x": "デリカミニのいちばん手ごろな形と、ルークスのSの差は29万2600円です。"}, {"t": 295.56666666666666, "x": "四輪駆動の値段も見ておきます。"}, {"t": 298.43333333333334, "x": "ルークスのXの四輪駆動は、193万7100円です。"}, {"t": 304.06666666666666, "x": "デリカミニのGの四輪駆動は、217万9100円です。"}, {"t": 309.6333333333333, "x": "四輪駆動どうしの差は24万2000円に広がります。"}, {"t": 314.3666666666667, "x": "坂の多い町に住むかたは、ターボの付いた形も気になるでしょう。"}, {"t": 319.26666666666665, "x": "ルークスではこの11月にXターボという形が新しく加わりました。"}, {"t": 325.03333333333336, "x": "値段は198万2200円で、Xより20万1300円高くなります。"}, {"t": 331.8333333333333, "x": "デリカミニのターボ付きはTという形で204万2700円です。"}, {"t": 337.8, "x": "ターボどうしでもルークスのほうが6万500円安い計算です。"}, {"t": 342.6, "x": "値段だけを見れば、ルークスのほうがはっきり手ごろです。"}, {"t": 346.8, "x": "このほかに、車のリサイクルの料金などが別にかかります。"}, {"t": 352.3, "x": "ここからは毎日の乗り降りのことを考えます。"}, {"t": 355.8, "x": "ルークスのXでは、助手席の側の後ろのドアがボタンで開け閉めできます。"}, {"t": 362.1333333333333, "x": "デリカミニのGも、同じく助手席の側だけが電気で動く形です。"}, {"t": 367.3, "x": "運転席の側の後ろのドアは、どちらも手で開け閉めします。"}, {"t": 372.1, "x": "閉める最後の少しを車が引き込む仕組みは、2台とも左右に付いています。"}, {"t": 378.2, "x": "ルークスの表には、手をはさみそうな時に止まる仕組みも書かれています。"}, {"t": 383.2, "x": "日産によると、ルークスの後ろのドアの開く幅は650ミリです。"}, {"t": 389.03333333333336, "x": "後ろの入口の横には、乗り降りの時に握る取っ手も付いています。"}, {"t": 394.23333333333335, "x": "鍵をかばんに入れたまま、近づくだけでドアの鍵が開く働きもあります。"}, {"t": 399.76666666666665, "x": "車を降りて離れると、自動で鍵がかかる働きも2台にあります。"}, {"t": 405.2, "x": "デリカミニでは、工場から出た時はこの働きが切ってあります。"}, {"t": 410.1333333333333, "x": "使う時は、メーターの中の画面で入れておきましょう。"}, {"t": 414.0, "x": "ルークスのXには、後ろの席の天井に空気を回す扇風機が付きます。"}, {"t": 419.6666666666667, "x": "前の席の背中には、後ろの人が使う小さな机も付いています。"}, {"t": 425.23333333333335, "x": "窓の日よけも付くので、後ろにお孫さんを乗せる時に便利です。"}, {"t": 430.26666666666665, "x": "これがこの11月の手直しで、Xに付くようになった装備です。"}, {"t": 435.2, "x": "デリカミニのGでは、後ろの席の扇風機は付いていません。"}, {"t": 442.1666666666667, "x": "では2台の違いがいちばん出るところへ進みます。"}, {"t": 446.3, "x": "それは冬の寒さと雪の道です。"}, {"t": 449.3333333333333, "x": "デリカミニには、座席を温める装置が全部の形に付いています。"}, {"t": 454.6, "x": "運転席と助手席の座る面が温まる作りです。"}, {"t": 458.9, "x": "ハンドルを温める装置も、全部の形に付いています。"}, {"t": 463.46666666666664, "x": "寒い朝に冷たいハンドルを握らずに済むのは、手の弱いかたにありがたい話です。"}, {"t": 469.7, "x": "ルークスのXの前のタイヤを回す形では、この2つは注文の時に足す装備です。"}, {"t": 475.9, "x": "ルークスの四輪駆動なら、座席とハンドルを温める装置は初めから付いています。"}, {"t": 482.1, "x": "デリカミニには、走りかたを5つから選べるつまみもあります。"}, {"t": 486.8333333333333, "x": "その中には雪の道に合わせた走りかたも入っています。"}, {"t": 490.76666666666665, "x": "片方のタイヤが雪で空回りした時に、発進を助ける仕組みもあります。"}, {"t": 496.3666666666667, "x": "急な下り坂でブレーキを踏まなくても、ゆっくり下りる仕組みもあります。"}, {"t": 501.4, "x": "この下り坂の仕組みは、デリカミニの全部の形に付いています。"}, {"t": 506.46666666666664, "x": "デリカミニは寒い土地に向けた作りも全部の形に入っています。"}, {"t": 511.53333333333336, "x": "後ろの席の足元に温かい風を送る管も、その1つです。"}, {"t": 516.5666666666667, "x": "ルークスも全部の形に、走りかたを選ぶつまみが付いています。"}, {"t": 521.7666666666667, "x": "ただ、雪の道のための作りは、デリカミニのほうが手厚いと言えます。"}, {"t": 529.0, "x": "雪国のかたは、四輪駆動を選ぶことが多いでしょう。"}, {"t": 533.1, "x": "そこで1つ、気をつけていただきたい数字があります。"}, {"t": 536.9666666666667, "x": "ハンドルをいっぱいに切って回った時の小回りの数字です。"}, {"t": 541.0333333333333, "x": "前のタイヤを回す形では、2台とも4.5メートルでそろっています。"}, {"t": 546.3666666666667, "x": "ところがデリカミニの四輪駆動は、4.9メートルに広がります。"}, {"t": 551.3333333333334, "x": "ルークスのXの四輪駆動は4.5メートルのままです。"}, {"t": 556.1666666666666, "x": "40センチの差は、せまい道でのUターンや車庫入れで効いてきます。"}, {"t": 561.3333333333334, "x": "デリカミニの四輪駆動は、15インチの大きめのタイヤを履いています。"}, {"t": 566.5666666666667, "x": "そのぶん、車の底と地面のすき間は160ミリに広がります。"}, {"t": 572.0666666666667, "x": "ルークスの四輪駆動のすき間は150ミリです。"}, {"t": 575.7, "x": "深い雪の道を走るなら、この10ミリの差は心強いはずです。"}, {"t": 580.7666666666667, "x": "屋根までの高さは、ルークスの四輪駆動が1805ミリです。"}, {"t": 585.8666666666667, "x": "デリカミニの四輪駆動は1815ミリで、屋根の棒を付けると1830ミリです。"}, {"t": 593.3333333333334, "x": "車庫の入口が低いおうちでは、この高さも測っておきましょう。"}, {"t": 598.1666666666666, "x": "燃費の試験の数字は、四輪駆動どうしもどちらも18.8キロです。"}, {"t": 604.2, "x": "重さはルークスが1020キロ、デリカミニが1030キロです。"}, {"t": 610.6333333333333, "x": "今度は事故を防ぐための装置を見ていきます。"}, {"t": 614.0666666666667, "x": "前の車や人にぶつかりそうな時に、自分で止まるブレーキは2台にあります。"}, {"t": 619.8666666666667, "x": "アクセルとブレーキを踏み違えた時に、飛び出しをおさえる仕組みもあります。"}, {"t": 624.8666666666667, "x": "白い線からはみ出しそうな時に知らせる働きも、2台に付いています。"}, {"t": 630.2333333333333, "x": "速度などの標識を読み取って、メーターに出す働きもあります。"}, {"t": 634.9333333333333, "x": "前の車が動き出したのを知らせる仕組みも、2台に共通です。"}, {"t": 640.0, "x": "体を守る袋は、前の席の正面と横、窓に沿ったカーテンの形が付いています。"}, {"t": 647.0333333333333, "x": "ここで兄弟の間に1つ違いが出ます。"}, {"t": 650.2666666666667, "x": "日産は、ルークスのブレーキに交差点で人や車を見張る働きを加えたと発表しています。"}, {"t": 657.2333333333333, "x": "ルークスの表では、このブレーキは全部の形に付いています。"}, {"t": 661.8666666666667, "x": "デリカミニにも交差点で見張る働きはありますが、Gでは表に横棒が引かれています。"}, {"t": 668.3666666666667, "x": "つまりデリカミニのGには、交差点を見張る働きが付いていません。"}, {"t": 673.4, "x": "右に曲がる時の向こうからの車が気になるかたには、大事な違いです。"}, {"t": 678.9, "x": "駐車の時に、壁に近づくと音で知らせる仕組みは2台ともにあります。"}, {"t": 684.1666666666666, "x": "車を真上から見たような画面は、どちらもこの形では注文の時に足す装備です。"}, {"t": 690.5, "x": "左の前のタイヤのあたりを映す、ドアミラーの下の小さな鏡は2台に付いています。"}, {"t": 698.3333333333334, "x": "次は信号待ちのことを考えます。"}, {"t": 701.0666666666667, "x": "赤信号で止まった時、ブレーキから足を離しても車が動かない仕組みがあります。"}, {"t": 707.2666666666667, "x": "ルークスではオートブレーキホールドという名前です。"}, {"t": 710.7, "x": "デリカミニではブレーキオートホールドと呼んでいます。"}, {"t": 714.4333333333333, "x": "この仕組みは、ルークスのXにもデリカミニのGにも付いていません。"}, {"t": 719.4333333333333, "x": "ルークスでこの仕組みが付くいちばん手ごろな形は、215万2700円です。"}, {"t": 726.0333333333333, "x": "ハイウェイスターXのプロパイロットエディションという形です。"}, {"t": 730.1333333333333, "x": "デリカミニではGプレミアムという形から付きます。"}, {"t": 734.1, "x": "こちらは212万9600円で、ルークスより2万3100円安くなります。"}, {"t": 740.6666666666666, "x": "デリカミニのGプレミアムは、運転席の側の後ろのドアも電気で動きます。"}, {"t": 746.6333333333333, "x": "斜め後ろの車を知らせる仕組みや、交差点を見張る働きも付いてきます。"}, {"t": 752.3666666666667, "x": "足を休める仕組みが欲しいなら、ここでは値段の順番が入れかわります。"}, {"t": 757.3666666666667, "x": "信号の多い町を毎日走るかたは、この2つの形もくらべてみてください。"}, {"t": 764.6333333333333, "x": "では店長の答えをまとめます。"}, {"t": 767.3, "x": "町の中で、前のタイヤを回す形に乗るなら、ルークスのXを選びます。"}, {"t": 773.5666666666667, "x": "理由の1つ目は、デリカミニのGより18万3700円安いことです。"}, {"t": 780.5666666666667, "x": "2つ目は、体の寸法も重さも燃費も、デリカミニと同じことです。"}, {"t": 786.3, "x": "3つ目は、交差点で見張るブレーキが付いていることです。"}, {"t": 790.8, "x": "4つ目に、後ろの席の扇風機や日よけまで初めから付いてきます。"}, {"t": 796.0666666666667, "x": "雪の多い土地に住むかたや、冬の寒さがこたえるかたは事情が違います。"}, {"t": 801.7666666666667, "x": "座席とハンドルを温める装置が付くデリカミニのGが心強いでしょう。"}, {"t": 807.5, "x": "ただしデリカミニの四輪駆動は、小回りが4.9メートルに広がります。"}, {"t": 813.0333333333333, "x": "信号待ちで足を休めたいなら、デリカミニのGプレミアムが手ごろです。"}, {"t": 818.4333333333333, "x": "坂の町でターボが欲しいかたにも、ルークスのXターボが手ごろです。"}, {"t": 823.6666666666666, "x": "迷った時は、去年の冬に雪かきをした日を思い出してみてください。"}, {"t": 828.9666666666667, "x": "数字はどれも、12月の初めに日産と三菱の表と値段のページで見たものです。"}, {"t": 835.4, "x": "改良が入ると、値段や装備は入れかわることがあります。"}, {"t": 839.8, "x": "買う前にお店で、その時のいちばん新しい表をもらってください。"}, {"t": 844.7666666666667, "x": "今日のお話はここまでです。またお店の前でお待ちしています。"}], "w": 960, "h": 540, "n_cuts": 0, "noimage": true};
+const a=document.getElementById('a');
+const now=document.getElementById('now'), nl=document.getElementById('nextline');
+const pp=document.getElementById('pp'), sk=document.getElementById('sk');
+const tm=document.getElementById('tm'), bdg=document.getElementById('bdg');
+const SMOOTH=matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth';
+document.getElementById('ttl').innerHTML=D.name+
+  '<span class="meta">'+fmt(D.dur)+'　字幕'+D.subs.length+'　（音声＋字幕だけ）</span>';
+
+function fmt(s){s=Math.max(0,s|0);return (s/60|0)+':'+String(s%60).padStart(2,'0')}
+function subIdx(t){let lo=0,hi=D.subs.length-1,r=-1;
+  while(lo<=hi){const m=(lo+hi)>>1; if(D.subs[m].t<=t){r=m;lo=m+1}else hi=m-1} return r}
+
+let cur=-2;
+function paint(t){
+  const i=subIdx(t);
+  if(i!==cur){cur=i;
+    now.textContent = i<0 ? (D.subs.length?'（ここはまだ字幕がありません）'
+                                          :'（この回に字幕はありません）')
+                         : D.subs[i].x;
+    const n=D.subs[i+1]; nl.textContent = n ? '次　'+n.x : '';
+    bdg.textContent = D.subs.length ? '字幕 '+(i+1)+' / '+D.subs.length : '字幕なし';
+    mark('subs',i);
+  }
+  tm.textContent=fmt(t)+' / '+fmt(D.dur);
+  if(!sk.dragging) sk.value=Math.round(t/D.dur*1000);
+}
+function mark(pane,i){
+  const el=document.getElementById(pane);
+  if(el.dataset.on==i) return; el.dataset.on=i;
+  el.querySelectorAll('.on').forEach(x=>x.classList.remove('on'));
+  const t=el.children[i]; if(!t) return; t.classList.add('on');
+  if(!el.hidden){const r=t.offsetTop-el.clientHeight/2; el.scrollTo({top:r,behavior:SMOOTH})}
+}
+
+D.subs.forEach(s=>{const d=document.createElement('div');d.className='row';
+  d.innerHTML='<b></b><span></span>';
+  d.querySelector('b').textContent=fmt(s.t);
+  d.querySelector('span').textContent=s.x;
+  d.onclick=()=>go(s.t); document.getElementById('subs').appendChild(d)});
+const mk=document.getElementById('mk');
+D.subs.forEach(s=>{const i=document.createElement('i');
+  i.style.left=(s.t/D.dur*100)+'%'; mk.appendChild(i)});
+
+function go(t){a.currentTime=Math.min(Math.max(0,t)+0.01,Math.max(0.05,D.dur-0.05)); paint(a.currentTime)}
+pp.onclick=()=>a.paused?a.play():a.pause();
+const SPEEDS=[1,1.25,1.5,1.75,2,3,0.75],SPN=['等速','1.25倍','1.5倍','1.75倍','2倍','3倍','0.75倍'];
+let si=0; const sp=document.getElementById('sp');
+sp.onclick=()=>{si=(si+1)%SPEEDS.length; a.playbackRate=SPEEDS[si];
+  a.preservesPitch=a.mozPreservesPitch=a.webkitPreservesPitch=true; sp.textContent=SPN[si]};
+a.onplay=()=>pp.textContent='❚❚ 停止'; a.onpause=()=>pp.textContent='▶ 再生';
+a.ontimeupdate=()=>paint(a.currentTime);
+sk.oninput=()=>{sk.dragging=1; go(sk.value/1000*D.dur)};
+sk.onchange=()=>sk.dragging=0;
+document.getElementById('pv').onclick=()=>{const i=subIdx(a.currentTime);
+  go(i>0?D.subs[i-1].t:0)};
+document.getElementById('nx').onclick=()=>{const i=subIdx(a.currentTime);
+  if(i+1<D.subs.length) go(D.subs[i+1].t)};
+addEventListener('keydown',e=>{const k=e.key;
+  if(k===' '){e.preventDefault();pp.onclick()}
+  else if(k==='ArrowRight')go(a.currentTime+5); else if(k==='ArrowLeft')go(a.currentTime-5);
+  else if(k==='ArrowDown'){e.preventDefault();document.getElementById('nx').onclick()}
+  else if(k==='ArrowUp'){e.preventDefault();document.getElementById('pv').onclick()}
+  else if(k==='s'||k==='S')sp.onclick()});
+paint(0);
+</script>
