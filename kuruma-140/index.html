@@ -1,0 +1,133 @@
+<title>ハスラーとスペーシアギアどっち</title>
+<style>
+:root{--bg:#f6f4f1;--panel:#fffefc;--ink:#1c1a19;--dim:#6e6862;--line:#e2ded7;--accent:#b8422f}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#17161a;--panel:#201e23;--ink:#ece8e4;--dim:#9b948d;--line:#33303a;--accent:#e0705a}}
+:root[data-theme="dark"]{--bg:#17161a;--panel:#201e23;--ink:#ece8e4;--dim:#9b948d;--line:#33303a;--accent:#e0705a}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);margin:0;-webkit-text-size-adjust:100%;
+  font:16px/1.7 -apple-system,BlinkMacSystemFont,"Hiragino Sans","Yu Gothic UI",sans-serif}
+.wrap{max-width:1000px;margin:0 auto;padding:16px}
+h1{font-size:17px;margin:4px 0 14px;font-weight:600;letter-spacing:.02em}
+.meta{color:var(--dim);font-size:13px;font-weight:400;margin-left:8px}
+.stage{background:var(--panel);border:1px solid var(--line);border-radius:12px;position:relative;
+  min-height:40vh;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:46px 20px 26px;box-shadow:0 2px 14px rgba(0,0,0,.10)}
+#now{margin:0;text-align:center;white-space:pre-wrap;word-break:break-word;font-weight:700;
+  font-size:clamp(23px,5.4vw,42px);line-height:1.5;letter-spacing:.01em}
+#nextline{margin:16px 0 0;text-align:center;white-space:pre-wrap;word-break:break-word;
+  color:var(--dim);font-size:clamp(13px,2.8vw,17px);line-height:1.6}
+.badge{position:absolute;left:12px;top:12px;background:rgba(127,127,127,.16);color:var(--dim);
+  font-size:12px;padding:3px 9px;border-radius:20px;line-height:1.6;letter-spacing:.04em}
+.bar{display:flex;align-items:center;gap:10px;margin:12px 0 6px;flex-wrap:wrap}
+button{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:8px;
+  padding:9px 14px;font-size:15px;cursor:pointer;font-family:inherit}
+button:active{transform:translateY(1px)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+button.play{background:var(--accent);color:#fff;border-color:transparent;min-width:80px;font-weight:600}
+.time{font-variant-numeric:tabular-nums;color:var(--dim);font-size:13px;margin-left:auto}
+input[type=range]{width:100%;accent-color:var(--accent)}
+.marks{position:relative;height:7px;margin:2px 0 14px}
+.marks i{position:absolute;top:0;width:1px;height:7px;background:var(--line)}
+.tabs{display:flex;gap:6px;margin:18px 0 10px;border-bottom:1px solid var(--line)}
+.tabs button{border:0;border-bottom:2px solid transparent;border-radius:0;background:none;
+  color:var(--ink);padding:7px 12px;font-weight:600}
+.list{max-height:46vh;overflow:auto;border:1px solid var(--line);border-radius:10px;background:var(--panel);
+  -webkit-overflow-scrolling:touch}
+.row{display:flex;gap:12px;padding:11px 14px;border-bottom:1px solid var(--line);cursor:pointer}
+.row:last-child{border-bottom:0}
+.row:hover{background:rgba(127,127,127,.07)}
+.row.on{background:rgba(184,66,47,.12)}
+.row b{color:var(--dim);font-variant-numeric:tabular-nums;font-weight:500;font-size:13px;
+  min-width:48px;flex:none;padding-top:2px}
+.row span{white-space:pre-wrap;flex:1;font-size:16px;line-height:1.65}
+.tip{color:var(--dim);font-size:12.5px;margin:10px 2px 0}
+@media(max-width:620px){.wrap{padding:10px}.time{font-size:12px}
+  .bar button{padding:9px 11px;font-size:14px}.stage{padding:42px 14px 22px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style>
+<div class="wrap">
+<h1 id="ttl"></h1>
+<div class="stage"><div class="badge" id="bdg"></div>
+  <p id="now"></p><p id="nextline"></p></div>
+<div class="bar">
+  <button class="play" id="pp">▶ 再生</button>
+  <button id="pv">◀ 前の字幕</button>
+  <button id="nx">次の字幕 ▶</button>
+  <button id="sp">等速</button>
+  <span class="time" id="tm">0:00 / 0:00</span>
+</div>
+<input type="range" id="sk" min="0" max="1000" value="0">
+<div class="marks" id="mk"></div>
+<div class="tabs"><button class="on">字幕</button></div>
+<div class="list" id="subs"></div>
+<p class="tip">スペース＝再生/停止　←→＝5秒送り　↑↓＝字幕送り。字幕をタップするとそこへ飛びます。</p>
+</div>
+<audio id="a" src="audio.mp3" preload="auto"></audio>
+<script>
+const D={"name": "ハスラーとスペーシアギアどっち", "file": "140_ハスラーとスペーシアギアどっち", "dur": 852.6333125, "segs": [], "subs": [{"t": 0.0, "x": "こんにちは、「となりの車屋さん」の店長です。"}, {"t": 3.0, "x": "今日はスズキのハスラーとスペーシア ギアをくらべます。"}, {"t": 7.433333333333334, "x": "先に答えを言うと、後ろのドアを毎日のように開けるならスペーシア ギアです。"}, {"t": 14.4, "x": "後ろの席にはたまに荷物を置くくらいなら、ハスラーで足ります。"}, {"t": 19.133333333333333, "x": "どちらも同じスズキの、出かけたくなる見た目をした軽自動車です。"}, {"t": 24.2, "x": "いちばんの違いは後ろのドアの開き方にあります。"}, {"t": 28.533333333333335, "x": "ハスラーの後ろのドアは、ふつうの乗用車と同じく外へ開く戸です。"}, {"t": 34.13333333333333, "x": "スペーシア ギアの後ろのドアは、横に滑って開くスライドドアです。"}, {"t": 39.63333333333333, "x": "スペーシア ギアは、2024年9月20日に今の形に変わりました。"}, {"t": 46.666666666666664, "x": "スズキは、ひと月に2000台を売る目あてだと発表しています。"}, {"t": 51.46666666666667, "x": "エンジンは、ターボの無い形なら2台とも同じ型で49馬力です。"}, {"t": 57.43333333333333, "x": "中身の近い2台なので、違いがはっきり見えてきます。"}, {"t": 61.7, "x": "値段と大きさ、ドアと中の広さ、冬の装備と安全の順に見ていきましょう。"}, {"t": 69.63333333333334, "x": "最初はいちばん手ごろな形どうしの値段です。"}, {"t": 73.56666666666666, "x": "ハスラーのいちばん手ごろなGは159万9400円です。"}, {"t": 79.13333333333334, "x": "前のタイヤを回す形で、メーカー希望小売価格の消費税込みです。"}, {"t": 84.26666666666667, "x": "スペーシア ギアは、ターボの無い形がXZという1つだけです。"}, {"t": 90.33333333333333, "x": "その前のタイヤを回す形が195万2500円です。"}, {"t": 95.7, "x": "2台の差は35万3100円で、スペーシア ギアのほうが高くなります。"}, {"t": 102.1, "x": "ハスラーには1つ上のXという形もあり、こちらは175万8900円です。"}, {"t": 109.0, "x": "このXとくらべても差は19万3600円あります。"}, {"t": 113.9, "x": "四輪駆動どうしでは、ハスラーのGが173万3600円です。"}, {"t": 120.03333333333333, "x": "スペーシア ギアのXZの四輪駆動は207万2400円です。"}, {"t": 126.0, "x": "こちらの差は33万8800円になります。"}, {"t": 130.63333333333333, "x": "同じ車の中で四輪駆動にすると、ハスラーのGは13万4200円上がります。"}, {"t": 137.6, "x": "スペーシア ギアのXZは11万9900円上がります。"}, {"t": 143.23333333333332, "x": "どちらも色によってはもう少し高くなります。"}, {"t": 146.6, "x": "リサイクルの料金はハスラーが8900円です。"}, {"t": 150.83333333333334, "x": "スペーシア ギアは9420円で、差は520円しかありません。"}, {"t": 157.4, "x": "35万円の差に何が入っているのかを、この先で見ていきます。"}, {"t": 164.16666666666666, "x": "次は外から見た車の大きさです。"}, {"t": 167.03333333333333, "x": "長さは3395ミリ、幅は1475ミリで2台とも同じです。"}, {"t": 173.93333333333334, "x": "前と後ろのタイヤの間も、どちらも2460ミリでそろっています。"}, {"t": 179.66666666666666, "x": "違いが出るのは屋根までの高さです。"}, {"t": 182.5, "x": "ハスラーは1680ミリで、スペーシア ギアは1800ミリです。"}, {"t": 188.8, "x": "スペーシア ギアのほうが12センチ高く作られています。"}, {"t": 193.36666666666667, "x": "高さに決まりのある駐車場を使うなら、先に確かめておきましょう。"}, {"t": 198.5, "x": "家の車庫に屋根があるかたも、一度測っておくと安心です。"}, {"t": 203.13333333333333, "x": "小回りの数字はハスラーが4.6メートルです。"}, {"t": 207.2, "x": "スペーシア ギアは4.4メートルで、半径が20センチ小さくなります。"}, {"t": 212.9, "x": "タイヤはハスラーが15インチで、スペーシア ギアは14インチです。"}, {"t": 218.53333333333333, "x": "細い道で向きを変える時は、スペーシア ギアが少しだけ楽です。"}, {"t": 224.5, "x": "長さと幅が同じなので、車庫の広さの心配はどちらも同じです。"}, {"t": 230.96666666666667, "x": "今日の答えを分けるのがこの章のお話です。"}, {"t": 234.36666666666667, "x": "ハスラーの横のドアは前も後ろも外へ開く形です。"}, {"t": 239.4, "x": "スズキは、ドアが途中の2か所で止まる作りにしたと書いています。"}, {"t": 244.06666666666666, "x": "せまい駐車場でも、乗り降りしやすくするための工夫です。"}, {"t": 248.56666666666666, "x": "閉める時も、小さな力で閉まりやすい作りになっています。"}, {"t": 253.3, "x": "それでも開き戸は、開けた分だけ車の横に場所が要ります。"}, {"t": 257.96666666666664, "x": "となりに車がいると、すき間から体を出し入れすることになります。"}, {"t": 262.73333333333335, "x": "スペーシア ギアの後ろのドアは、左右とも電動のスライドドアです。"}, {"t": 268.53333333333336, "x": "これはXZという形に初めから付いていて、追加で選ぶ必要がありません。"}, {"t": 274.7, "x": "スイッチひとつで、鍵が開いてドアが開いていく働きもあります。"}, {"t": 279.26666666666665, "x": "開いている途中で止めておける働きも、装備表に載っています。"}, {"t": 284.3, "x": "閉まりきる前に、鍵をかける予約ができる働きもあります。"}, {"t": 289.06666666666666, "x": "はさみそうな手や物を感じ取る作りも、左右のドアに付いています。"}, {"t": 294.26666666666665, "x": "閉める最後に車が引き込んでくれる働きも左右にあります。"}, {"t": 298.93333333333334, "x": "スライドドアは外へふくらまないので、となりの車を気にせず開けられます。"}, {"t": 304.3333333333333, "x": "傘や買い物袋で手がふさがる雨の日には、この差がはっきり出ます。"}, {"t": 309.73333333333335, "x": "重いドアを自分の腕で引かなくてすむのも、毎日のことなら大きな助けです。"}, {"t": 315.6, "x": "後ろの戸の開け閉めがおっくうになってきたかたほど、この良さを感じます。"}, {"t": 320.93333333333334, "x": "後ろの席に家族を乗せる日が多いなら、乗り降りのたびに助かる作りです。"}, {"t": 328.3333333333333, "x": "次は車の中の広さです。"}, {"t": 331.0, "x": "中の天井の高さはハスラーが1270ミリです。"}, {"t": 335.76666666666665, "x": "スペーシア ギアは1415ミリで、14.5センチ高くなっています。"}, {"t": 342.1, "x": "後ろの席へ入る時に、頭を低くかがめずにすむのはスペーシア ギアです。"}, {"t": 348.3333333333333, "x": "運転席から後ろの端までの中の長さは、ハスラーが2215ミリです。"}, {"t": 354.3, "x": "スペーシア ギアは2170ミリで、ここはハスラーが4.5センチ長くなります。"}, {"t": 361.5, "x": "中の横幅はハスラーが1330ミリで、スペーシア ギアは1345ミリです。"}, {"t": 368.8666666666667, "x": "長さと幅はほとんど同じで、違いは頭の上の広さにあるわけです。"}, {"t": 374.03333333333336, "x": "スペーシア ギアには、後ろの両側に乗り降りの時に握る取っ手があります。"}, {"t": 380.1333333333333, "x": "ドアの上の取っ手は、2台とも助手席と後ろの両側に付いています。"}, {"t": 385.3666666666667, "x": "乗れる人数はどちらも4人です。"}, {"t": 388.1333333333333, "x": "背の高い荷物を立てたまま積みたい時にも、この高さがききます。"}, {"t": 393.06666666666666, "x": "屋根が高い分、背中を伸ばして座れるのがスペーシア ギアの持ち味です。"}, {"t": 400.46666666666664, "x": "後ろの席の動きは2台ともよく似ています。"}, {"t": 404.1, "x": "どちらも左右の席を別々に前と後ろへずらせます。"}, {"t": 408.4, "x": "背もたれの角度も左右それぞれで変えられます。"}, {"t": 411.73333333333335, "x": "荷物を積む後ろの扉の側から、席をずらすひもを引ける作りも共通です。"}, {"t": 417.8666666666667, "x": "スペーシア ギアには、マルチユースフラップという板が付きます。"}, {"t": 423.0, "x": "座る面の前にある板で、位置や角度を変えて使います。"}, {"t": 427.6, "x": "足をのせる台や、ふくらはぎを支える形にできると書かれています。"}, {"t": 432.8666666666667, "x": "荷物が前へ落ちるのを止める形にも変えられます。"}, {"t": 436.8333333333333, "x": "ひざに不安のあるかたが、後ろで足を休めるのに向いた作りです。"}, {"t": 441.8666666666667, "x": "後ろの席の前の折りたたみの小さな台は、スペーシア ギアに付きます。"}, {"t": 447.3666666666667, "x": "ハスラーでこの台が付くのは1つ上のXという形です。"}, {"t": 452.0, "x": "スペーシア ギアの座席の布は、水をはじく加工がしてあります。"}, {"t": 457.4, "x": "荷室の床が汚れに強い作りなのは2台とも同じです。"}, {"t": 462.0, "x": "畑の帰りに土の付いた物を積んでも、ふき取りやすいでしょう。"}, {"t": 466.76666666666665, "x": "前と後ろの席を倒して、平らにつなげられる作りも2台に共通です。"}, {"t": 473.7, "x": "ここからは走った時の違いです。"}, {"t": 476.6, "x": "車の重さはハスラーのGが830キロです。"}, {"t": 481.03333333333336, "x": "スペーシア ギアは900キロで、70キロ重くなります。"}, {"t": 485.73333333333335, "x": "背が高く、電動のドアが2枚付いている分の重さと考えられます。"}, {"t": 491.06666666666666, "x": "エンジンの力はどちらも49馬力で、小さなモーターの助けも付きます。"}, {"t": 496.8333333333333, "x": "燃費の試験の数字は、ハスラーが1リットルで24.3キロです。"}, {"t": 502.43333333333334, "x": "スペーシア ギアは23.9キロで、差は0.4キロです。"}, {"t": 508.0, "x": "町の中を走る時の数字は、22.5キロと22.4キロでほぼ同じです。"}, {"t": 514.8, "x": "ガソリンのタンクはどちらも27リットルです。"}, {"t": 518.4, "x": "どちらもふつうのレギュラーガソリンで走ります。"}, {"t": 521.5666666666667, "x": "どちらも替えのタイヤは積まず、パンクを直す道具が付いています。"}, {"t": 526.4, "x": "軽の税金は年に1万800円で、2台とも変わりません。"}, {"t": 531.6333333333333, "x": "燃費は試験の数字なので、冬の暖房や短い道のりでは下がります。"}, {"t": 537.2, "x": "重さが70キロ違っても、毎日の燃費の差は小さいと言ってよいでしょう。"}, {"t": 544.2333333333333, "x": "雪の多い町に住むかたには、ここが大事な章です。"}, {"t": 548.6333333333333, "x": "車の底と地面のすき間は、ハスラーの前輪駆動で180ミリです。"}, {"t": 554.3666666666667, "x": "ハスラーの四輪駆動では160ミリになります。"}, {"t": 558.2333333333333, "x": "スペーシア ギアは、前輪駆動も四輪駆動も150ミリです。"}, {"t": 564.2333333333333, "x": "ハスラーの四輪駆動には、雪道向けの走り方に切りかえる働きが付きます。"}, {"t": 570.0, "x": "急な下り坂でゆっくり下りる働きと、空回りをおさえる働きも付きます。"}, {"t": 575.6, "x": "この3つは、スペーシア ギアの装備表には見当たりません。"}, {"t": 580.3666666666667, "x": "どちらも全部の形が、寒い土地で使うことを考えた作りです。"}, {"t": 585.7666666666667, "x": "ドアの鏡を温めて曇りを取る仕組みは、ハスラーは全部に付きます。"}, {"t": 591.7333333333333, "x": "スペーシア ギアでは四輪駆動の形にだけ付いています。"}, {"t": 596.4666666666667, "x": "四輪駆動の燃費は、2台とも1リットルで22.4キロにそろいます。"}, {"t": 602.5666666666667, "x": "四輪駆動どうしなら、ハスラーが33万8800円安いのも見逃せません。"}, {"t": 609.5, "x": "雪の少ない町なら、前輪駆動のスペーシア ギアで困る場面は少ないはずです。"}, {"t": 616.0333333333333, "x": "雪道を走る日が多いなら、ハスラーの四輪駆動が心強い一台です。"}, {"t": 623.2666666666667, "x": "ここで35万円の差の中身をもう少し見ておきます。"}, {"t": 627.5, "x": "スペーシア ギアにはハンドルを温める仕組みが付いています。"}, {"t": 632.1333333333333, "x": "温まりすぎないように、自分で入り切りする働きも付いています。"}, {"t": 637.1666666666666, "x": "ハスラーの装備表にはこの仕組みがありません。"}, {"t": 640.4666666666667, "x": "座る面を温める仕組みは、2台とも運転席と助手席に付きます。"}, {"t": 645.6333333333333, "x": "温度を決めておけば、自分で保つエアコンも2台に付いています。"}, {"t": 650.6, "x": "スペーシア ギアには、前のガラスの手前に速さなどを映す装備もあります。"}, {"t": 656.9333333333333, "x": "目線を大きく動かさずに速さを確かめやすい作りです。"}, {"t": 661.4333333333333, "x": "車の中の空気を回して、暑さや寒さの偏りを減らす送風の装置も付きます。"}, {"t": 667.9666666666667, "x": "引き出して使う日よけもスペーシア ギアの装備表に載っています。"}, {"t": 673.0, "x": "スマートフォンなどの電源の差し口は、前と後ろの右側に2つずつあります。"}, {"t": 679.1, "x": "冬の朝に冷えたハンドルを握らずにすむのは、ありがたいところです。"}, {"t": 684.0, "x": "ハスラーのGとの差のうち、電動のドアとこうした装備が大きな部分です。"}, {"t": 691.4, "x": "続いて安全の装備です。"}, {"t": 693.7333333333333, "x": "ぶつかりそうな時に、自分でブレーキをかける仕組みは2台にあります。"}, {"t": 698.5333333333333, "x": "踏み間違いで前にも後ろにも急に進まない仕組みも2台ともです。"}, {"t": 703.5333333333333, "x": "駐車場で壁に近づくと、知らせてブレーキを助ける働きも共通です。"}, {"t": 708.7, "x": "高速道路で前の車についていき、止まって待つ仕組みも2台に付きます。"}, {"t": 714.1666666666666, "x": "止めておくブレーキは2台ともスイッチでかける形です。"}, {"t": 718.9666666666667, "x": "赤信号で足を離しても、止まったままでいる働きも2台にあります。"}, {"t": 724.2333333333333, "x": "体を守る袋は、前の席と横と窓ぞいの同じ場所に付いています。"}, {"t": 729.9666666666667, "x": "ここまでの装備は、ハスラーのGにもスペーシア ギアにも初めから付きます。"}, {"t": 736.0, "x": "差が出るのはまわりの車を見張る仕組みです。"}, {"t": 739.3333333333334, "x": "斜め後ろから近づく車を知らせる仕組みは、ハスラーに付いています。"}, {"t": 744.6, "x": "後ろ向きに出る時に、横から来る車を知らせる仕組みもハスラーにあります。"}, {"t": 750.1, "x": "この2つはスペーシア ギアの装備表には見当たりません。"}, {"t": 754.2, "x": "降りる時に、後ろの席の忘れ物を知らせる仕組みもハスラーの表にあります。"}, {"t": 760.0666666666667, "x": "スペーシア ギアは、国の「サポカーSワイド」にあたるとスズキが発表しています。"}, {"t": 766.5333333333333, "x": "車線を変えることの多い道を走るなら、ハスラーの見張りの装備が頼りです。"}, {"t": 774.1, "x": "ここで、今日の答えをもう一度お伝えします。"}, {"t": 777.7333333333333, "x": "後ろの席へ人や荷物を毎日のように出し入れするなら、スペーシア ギアです。"}, {"t": 784.1, "x": "決め手になったのは、左右とも電動で動くスライドドアでした。"}, {"t": 788.8, "x": "天井が14.5センチ高く、頭をかがめずに乗れるのも大きな点です。"}, {"t": 794.6, "x": "冷えたハンドルを温める仕組みと、速さを映す装備もそろっています。"}, {"t": 799.5333333333333, "x": "反対に、後ろの席はほとんど荷物置きというご夫婦もいらっしゃいます。"}, {"t": 804.7, "x": "その使い方なら、35万3100円安いハスラーのGで十分に間に合います。"}, {"t": 811.7333333333333, "x": "冬に雪道を走るかたや、斜め後ろの車が気になるかたにもハスラーが向きます。"}, {"t": 818.2, "x": "ハスラーの四輪駆動なら、底の高さと雪道の働きが心強い味方です。"}, {"t": 824.3, "x": "決めかねたら、2台の後ろのドアをお店で10回ずつ開け閉めしてみてください。"}, {"t": 829.9, "x": "今日の値段と寸法は、12月の初めにスズキの表と値段のページで確かめた数字です。"}, {"t": 836.7, "x": "改良があると、値段や付く装備が入れかわることもあります。"}, {"t": 841.1333333333333, "x": "ご契約の前には、お店でその時のいちばん新しい表を受け取ってください。"}, {"t": 847.1, "x": "今日のお話はここまでです。またお店の前でお待ちしています。"}], "w": 720, "h": 405, "n_cuts": 0, "noimage": true};
+const a=document.getElementById('a');
+const now=document.getElementById('now'), nl=document.getElementById('nextline');
+const pp=document.getElementById('pp'), sk=document.getElementById('sk');
+const tm=document.getElementById('tm'), bdg=document.getElementById('bdg');
+const SMOOTH=matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth';
+document.getElementById('ttl').innerHTML=D.name+
+  '<span class="meta">'+fmt(D.dur)+'　字幕'+D.subs.length+'　（音声＋字幕だけ）</span>';
+
+function fmt(s){s=Math.max(0,s|0);return (s/60|0)+':'+String(s%60).padStart(2,'0')}
+function subIdx(t){let lo=0,hi=D.subs.length-1,r=-1;
+  while(lo<=hi){const m=(lo+hi)>>1; if(D.subs[m].t<=t){r=m;lo=m+1}else hi=m-1} return r}
+
+let cur=-2;
+function paint(t){
+  const i=subIdx(t);
+  if(i!==cur){cur=i;
+    now.textContent = i<0 ? (D.subs.length?'（ここはまだ字幕がありません）'
+                                          :'（この回に字幕はありません）')
+                         : D.subs[i].x;
+    const n=D.subs[i+1]; nl.textContent = n ? '次　'+n.x : '';
+    bdg.textContent = D.subs.length ? '字幕 '+(i+1)+' / '+D.subs.length : '字幕なし';
+    mark('subs',i);
+  }
+  tm.textContent=fmt(t)+' / '+fmt(D.dur);
+  if(!sk.dragging) sk.value=Math.round(t/D.dur*1000);
+}
+function mark(pane,i){
+  const el=document.getElementById(pane);
+  if(el.dataset.on==i) return; el.dataset.on=i;
+  el.querySelectorAll('.on').forEach(x=>x.classList.remove('on'));
+  const t=el.children[i]; if(!t) return; t.classList.add('on');
+  if(!el.hidden){const r=t.offsetTop-el.clientHeight/2; el.scrollTo({top:r,behavior:SMOOTH})}
+}
+
+D.subs.forEach(s=>{const d=document.createElement('div');d.className='row';
+  d.innerHTML='<b></b><span></span>';
+  d.querySelector('b').textContent=fmt(s.t);
+  d.querySelector('span').textContent=s.x;
+  d.onclick=()=>go(s.t); document.getElementById('subs').appendChild(d)});
+const mk=document.getElementById('mk');
+D.subs.forEach(s=>{const i=document.createElement('i');
+  i.style.left=(s.t/D.dur*100)+'%'; mk.appendChild(i)});
+
+function go(t){a.currentTime=Math.min(Math.max(0,t)+0.01,Math.max(0.05,D.dur-0.05)); paint(a.currentTime)}
+pp.onclick=()=>a.paused?a.play():a.pause();
+const SPEEDS=[1,1.25,1.5,1.75,2,3,0.75],SPN=['等速','1.25倍','1.5倍','1.75倍','2倍','3倍','0.75倍'];
+let si=0; const sp=document.getElementById('sp');
+sp.onclick=()=>{si=(si+1)%SPEEDS.length; a.playbackRate=SPEEDS[si];
+  a.preservesPitch=a.mozPreservesPitch=a.webkitPreservesPitch=true; sp.textContent=SPN[si]};
+a.onplay=()=>pp.textContent='❚❚ 停止'; a.onpause=()=>pp.textContent='▶ 再生';
+a.ontimeupdate=()=>paint(a.currentTime);
+sk.oninput=()=>{sk.dragging=1; go(sk.value/1000*D.dur)};
+sk.onchange=()=>sk.dragging=0;
+document.getElementById('pv').onclick=()=>{const i=subIdx(a.currentTime);
+  go(i>0?D.subs[i-1].t:0)};
+document.getElementById('nx').onclick=()=>{const i=subIdx(a.currentTime);
+  if(i+1<D.subs.length) go(D.subs[i+1].t)};
+addEventListener('keydown',e=>{const k=e.key;
+  if(k===' '){e.preventDefault();pp.onclick()}
+  else if(k==='ArrowRight')go(a.currentTime+5); else if(k==='ArrowLeft')go(a.currentTime-5);
+  else if(k==='ArrowDown'){e.preventDefault();document.getElementById('nx').onclick()}
+  else if(k==='ArrowUp'){e.preventDefault();document.getElementById('pv').onclick()}
+  else if(k==='s'||k==='S')sp.onclick()});
+paint(0);
+</script>
