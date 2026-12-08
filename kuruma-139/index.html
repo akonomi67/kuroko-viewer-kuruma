@@ -1,0 +1,133 @@
+<title>ジムニーノマドを勧めない理由</title>
+<style>
+:root{--bg:#f6f4f1;--panel:#fffefc;--ink:#1c1a19;--dim:#6e6862;--line:#e2ded7;--accent:#b8422f}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#17161a;--panel:#201e23;--ink:#ece8e4;--dim:#9b948d;--line:#33303a;--accent:#e0705a}}
+:root[data-theme="dark"]{--bg:#17161a;--panel:#201e23;--ink:#ece8e4;--dim:#9b948d;--line:#33303a;--accent:#e0705a}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);margin:0;-webkit-text-size-adjust:100%;
+  font:16px/1.7 -apple-system,BlinkMacSystemFont,"Hiragino Sans","Yu Gothic UI",sans-serif}
+.wrap{max-width:1000px;margin:0 auto;padding:16px}
+h1{font-size:17px;margin:4px 0 14px;font-weight:600;letter-spacing:.02em}
+.meta{color:var(--dim);font-size:13px;font-weight:400;margin-left:8px}
+.stage{background:var(--panel);border:1px solid var(--line);border-radius:12px;position:relative;
+  min-height:40vh;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:46px 20px 26px;box-shadow:0 2px 14px rgba(0,0,0,.10)}
+#now{margin:0;text-align:center;white-space:pre-wrap;word-break:break-word;font-weight:700;
+  font-size:clamp(23px,5.4vw,42px);line-height:1.5;letter-spacing:.01em}
+#nextline{margin:16px 0 0;text-align:center;white-space:pre-wrap;word-break:break-word;
+  color:var(--dim);font-size:clamp(13px,2.8vw,17px);line-height:1.6}
+.badge{position:absolute;left:12px;top:12px;background:rgba(127,127,127,.16);color:var(--dim);
+  font-size:12px;padding:3px 9px;border-radius:20px;line-height:1.6;letter-spacing:.04em}
+.bar{display:flex;align-items:center;gap:10px;margin:12px 0 6px;flex-wrap:wrap}
+button{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:8px;
+  padding:9px 14px;font-size:15px;cursor:pointer;font-family:inherit}
+button:active{transform:translateY(1px)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+button.play{background:var(--accent);color:#fff;border-color:transparent;min-width:80px;font-weight:600}
+.time{font-variant-numeric:tabular-nums;color:var(--dim);font-size:13px;margin-left:auto}
+input[type=range]{width:100%;accent-color:var(--accent)}
+.marks{position:relative;height:7px;margin:2px 0 14px}
+.marks i{position:absolute;top:0;width:1px;height:7px;background:var(--line)}
+.tabs{display:flex;gap:6px;margin:18px 0 10px;border-bottom:1px solid var(--line)}
+.tabs button{border:0;border-bottom:2px solid transparent;border-radius:0;background:none;
+  color:var(--ink);padding:7px 12px;font-weight:600}
+.list{max-height:46vh;overflow:auto;border:1px solid var(--line);border-radius:10px;background:var(--panel);
+  -webkit-overflow-scrolling:touch}
+.row{display:flex;gap:12px;padding:11px 14px;border-bottom:1px solid var(--line);cursor:pointer}
+.row:last-child{border-bottom:0}
+.row:hover{background:rgba(127,127,127,.07)}
+.row.on{background:rgba(184,66,47,.12)}
+.row b{color:var(--dim);font-variant-numeric:tabular-nums;font-weight:500;font-size:13px;
+  min-width:48px;flex:none;padding-top:2px}
+.row span{white-space:pre-wrap;flex:1;font-size:16px;line-height:1.65}
+.tip{color:var(--dim);font-size:12.5px;margin:10px 2px 0}
+@media(max-width:620px){.wrap{padding:10px}.time{font-size:12px}
+  .bar button{padding:9px 11px;font-size:14px}.stage{padding:42px 14px 22px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style>
+<div class="wrap">
+<h1 id="ttl"></h1>
+<div class="stage"><div class="badge" id="bdg"></div>
+  <p id="now"></p><p id="nextline"></p></div>
+<div class="bar">
+  <button class="play" id="pp">▶ 再生</button>
+  <button id="pv">◀ 前の字幕</button>
+  <button id="nx">次の字幕 ▶</button>
+  <button id="sp">等速</button>
+  <span class="time" id="tm">0:00 / 0:00</span>
+</div>
+<input type="range" id="sk" min="0" max="1000" value="0">
+<div class="marks" id="mk"></div>
+<div class="tabs"><button class="on">字幕</button></div>
+<div class="list" id="subs"></div>
+<p class="tip">スペース＝再生/停止　←→＝5秒送り　↑↓＝字幕送り。字幕をタップするとそこへ飛びます。</p>
+</div>
+<audio id="a" src="audio.mp3" preload="auto"></audio>
+<script>
+const D={"name": "ジムニーノマドを勧めない理由", "file": "139_ジムニーノマドを勧めない理由", "dur": 841.9333125, "segs": [], "subs": [{"t": 0.0, "x": "こんにちは、「となりの車屋さん」の店長です。"}, {"t": 3.1666666666666665, "x": "今日の車はスズキのジムニーノマドです。"}, {"t": 6.333333333333333, "x": "先に答えを言いますと、70代の毎日の足としては店長は一度止めます。"}, {"t": 12.666666666666666, "x": "代わりに勧めるのは同じスズキのクロスビーの四輪駆動です。"}, {"t": 17.3, "x": "ノマドはジムニーの仲間で、初めて後ろにもドアが付いた車です。"}, {"t": 22.366666666666667, "x": "ドアが増えたなら、年を重ねても乗れるだろう。"}, {"t": 26.1, "x": "そう考えてお店で名前を出されるかたが増えました。"}, {"t": 29.933333333333334, "x": "たしかに後ろの席への乗り降りは楽になりました。"}, {"t": 33.46666666666667, "x": "ただ数字を並べると70代には気になる所がいくつか出てきます。"}, {"t": 38.36666666666667, "x": "小回り、重さと燃料、四輪駆動の切りかえ、座る位置の順に見ます。"}, {"t": 44.833333333333336, "x": "安全の装置が変速の形で違うところもくわしくお話しします。"}, {"t": 50.3, "x": "数字はどれもスズキの表とお知らせのページで確かめてきました。"}, {"t": 54.56666666666667, "x": "ノマドを悪く言う回ではありません。"}, {"t": 57.3, "x": "好きなかたが多い車だからこそ買う前に知っておいてほしいのです。"}, {"t": 63.86666666666667, "x": "ノマドは2025年4月3日に売り出されました。"}, {"t": 68.26666666666667, "x": "ジムニーの仲間で初めての、5つのドアの車です。"}, {"t": 72.36666666666666, "x": "数えかたは前に2枚、後ろに2枚、荷物の扉が1枚です。"}, {"t": 78.26666666666667, "x": "エンジンは1.5リットルで、軽自動車ではなく普通の車になります。"}, {"t": 83.43333333333334, "x": "力は101馬力で、燃料はレギュラーです。"}, {"t": 87.23333333333333, "x": "乗れるのは4人までです。"}, {"t": 89.56666666666666, "x": "形はFCの1つだけで、手で変える5速とオートマの4速を選べます。"}, {"t": 95.46666666666667, "x": "値段はどちらも292万6000円です。"}, {"t": 99.3, "x": "メーカー希望小売価格で、消費税が入った値段です。"}, {"t": 103.83333333333333, "x": "このほかにリサイクルの料金が9330円かかります。"}, {"t": 108.43333333333334, "x": "色によってはもう少し高くなり、白い真珠色は3万3000円上がります。"}, {"t": 114.53333333333333, "x": "後ろを映すカメラの付いた画面は、注文の時に12万8700円で付けられます。"}, {"t": 121.2, "x": "長さは3890ミリ、幅は1645ミリ、高さは1725ミリです。"}, {"t": 129.3, "x": "作っているのはインドのマルチ・スズキで、スズキが輸入して売っています。"}, {"t": 134.2, "x": "骨組みは、はしごの形をした頑丈な枠に車体を載せる作りです。"}, {"t": 139.63333333333333, "x": "左右の車輪を一本の軸でつなぐ足回りで、でこぼこ道に強い車です。"}, {"t": 145.96666666666667, "x": "山道や河原へ出かける道具として、本当によくできています。"}, {"t": 150.7, "x": "ただ毎日の買い物や病院通いでは、その強みを使う場面が少ないのです。"}, {"t": 157.96666666666667, "x": "ノマドは一時、注文を受けられない時期がありました。"}, {"t": 161.93333333333334, "x": "スズキは2026年1月30日から、注文の受付を再開しました。"}, {"t": 168.03333333333333, "x": "2月28日までの申し込みは、届く順番をくじで決めると発表しています。"}, {"t": 174.8, "x": "申し込みはお店の店頭だけで電話やメールでは受けていません。"}, {"t": 179.4, "x": "3月1日からの注文はふだんどおり受けると案内しています。"}, {"t": 184.7, "x": "くじの結果は3月の下旬から順に知らせる、という案内でした。"}, {"t": 189.93333333333334, "x": "いま売っている形は2026年7月1日に売り出された形です。"}, {"t": 195.93333333333334, "x": "ぶつからないための装置が新しくなり、車線を守る働きも付きました。"}, {"t": 201.1, "x": "値段も変わりました。"}, {"t": 203.0, "x": "売り出した時は手で変える形が265万1000円でした。"}, {"t": 208.2, "x": "オートマは275万円で、今は292万6000円です。"}, {"t": 213.96666666666667, "x": "オートマは17万6000円上がった計算です。"}, {"t": 217.63333333333333, "x": "届くまでの日数は、色や付ける装備で変わるとスズキは書いています。"}, {"t": 223.26666666666668, "x": "70代で選ぶなら届くまでの間に体の具合が変わることもあります。"}, {"t": 228.8, "x": "注文の前にいつごろ届くかを必ずお店で聞いておいてください。"}, {"t": 235.3, "x": "1つ目の理由は小回りです。"}, {"t": 237.86666666666667, "x": "ハンドルをいっぱいに切って回る円の半径は5.7メートルです。"}, {"t": 243.16666666666666, "x": "代わりに勧めるクロスビーは4.7メートルです。"}, {"t": 246.73333333333332, "x": "その差はちょうど1メートルあります。"}, {"t": 249.66666666666666, "x": "回る円が1メートル大きいと、一度で向きを変えられる道も限られてきます。"}, {"t": 255.53333333333333, "x": "長さはノマドが3890ミリで、クロスビーより130ミリ長いだけです。"}, {"t": 262.0, "x": "それでも回る円はずっと大きくなります。"}, {"t": 265.3333333333333, "x": "細い道の角を曲がる時に一度で曲がり切れないことが増えます。"}, {"t": 270.1666666666667, "x": "スーパーの駐車場では切り返しの回数も増えるでしょう。"}, {"t": 274.23333333333335, "x": "切り返すたびに前と後ろと横を見ることになります。"}, {"t": 278.3, "x": "首を何度も回すのは、年を重ねるほどつらくなるものです。"}, {"t": 283.1, "x": "ご自宅の車庫が道に対して直角なら、なおさら気をつけたい所です。"}, {"t": 288.6, "x": "お店の試し乗りではいつも使う駐車場に入れてみてください。"}, {"t": 294.26666666666665, "x": "2つ目の理由は重さと燃料です。"}, {"t": 297.73333333333335, "x": "ノマドの重さはオートマで1210キロあります。"}, {"t": 301.73333333333335, "x": "クロスビーの四輪駆動は1030キロで、180キロの差です。"}, {"t": 306.93333333333334, "x": "燃費はノマドのオートマで1リットルあたり13.6キロです。"}, {"t": 311.76666666666665, "x": "町の中を走る時の数字は11.5キロまで下がります。"}, {"t": 316.8, "x": "クロスビーの四輪駆動は21.0キロで、町の中でも18.4キロです。"}, {"t": 323.4, "x": "たとえば300キロ走ると、ノマドはおよそ22リットルを使います。"}, {"t": 328.6, "x": "クロスビーならおよそ14リットルで済む計算です。"}, {"t": 332.96666666666664, "x": "ノマドの燃料の入る量は40リットルで、レギュラーで走ります。"}, {"t": 337.8333333333333, "x": "手で変える5速なら重さは1200キロで、燃費は14.9キロです。"}, {"t": 343.8333333333333, "x": "それでもクロスビーの四輪駆動とは、6キロ以上の差があります。"}, {"t": 348.6333333333333, "x": "給油の回数が増えると寒い日や雨の日の給油も増えます。"}, {"t": 353.46666666666664, "x": "これは数字の上の話で、実際の燃費は走りかたで変わります。"}, {"t": 358.8333333333333, "x": "それでも差の大きさは知っておいて損はありません。"}, {"t": 363.5, "x": "3つ目の理由は四輪駆動の切りかえです。"}, {"t": 367.23333333333335, "x": "ノマドは必要な時だけ4つのタイヤを回す形です。"}, {"t": 371.3333333333333, "x": "ふだんの舗装した道は、2Hという2つのタイヤを回す形で走ります。"}, {"t": 377.3666666666667, "x": "雪道に入る時は、レバーを動かして4つのタイヤを回す形にします。"}, {"t": 383.03333333333336, "x": "まっすぐ走りながら、時速100キロより遅い時に切りかえます。"}, {"t": 387.6666666666667, "x": "いちばん力の出る低い段は、止まってから切りかえる決まりです。"}, {"t": 392.76666666666665, "x": "その低い段では、空回りしたタイヤにだけブレーキをかけて進む仕組みが働きます。"}, {"t": 398.8, "x": "急な下り坂で速さをおさえる仕組みも付いています。"}, {"t": 402.7, "x": "慣れたかたには自分で決められる楽しさがあります。"}, {"t": 406.26666666666665, "x": "ただ朝の雪でレバーを動かし忘れることもあるでしょう。"}, {"t": 410.06666666666666, "x": "雪がとけた道ではまた2Hに戻すことになります。"}, {"t": 414.43333333333334, "x": "スズキは、町の中や高速道路のふだんの走りは2Hで使うよう案内しています。"}, {"t": 421.06666666666666, "x": "クロスビーの四輪駆動は、いつも4つのタイヤに力を配る形です。"}, {"t": 427.0, "x": "運転するかたがレバーを触る必要はありません。"}, {"t": 430.4, "x": "雪の朝に考えることが1つ減るのは、70代には大きな助けです。"}, {"t": 437.5, "x": "4つ目の理由は座る位置です。"}, {"t": 440.76666666666665, "x": "ノマドは車の底と地面のすき間が210ミリあります。"}, {"t": 445.43333333333334, "x": "悪い道では強みですが、乗る時は足を高く上げることになります。"}, {"t": 450.6333333333333, "x": "スズキは助手席に、乗る時につかむグリップを付けています。"}, {"t": 455.06666666666666, "x": "前のドアは3段階、後ろのドアは2段階で止まる作りです。"}, {"t": 460.2, "x": "狭い駐車場でドアを開け過ぎないための工夫です。"}, {"t": 463.8666666666667, "x": "気になるのは運転席の座面の高さを変える仕組みです。"}, {"t": 468.1666666666667, "x": "ノマドの装備の表にはその行が見当たりません。"}, {"t": 471.8, "x": "ハンドルも、表にあるのは上下に動かす仕組みだけです。"}, {"t": 476.1, "x": "体に合わせられる所が少ないぶん、お店で座って確かめたい所です。"}, {"t": 481.46666666666664, "x": "運転席と助手席には、座面を温める仕組みが付いています。"}, {"t": 486.5, "x": "中の天井までの高さは1200ミリで、クロスビーより80ミリ低くなります。"}, {"t": 492.6333333333333, "x": "後ろの席は左右に分けて倒せて、4人乗っても荷物が211リットル入ります。"}, {"t": 499.26666666666665, "x": "ただ5人目は乗れませんので、お孫さんが3人のかたは気をつけてください。"}, {"t": 506.03333333333336, "x": "ここが70代のかたに、いちばん知ってほしい所です。"}, {"t": 510.1666666666667, "x": "ノマドの安全の装置は新しい形になってかなり増えました。"}, {"t": 516.8333333333334, "x": "前の車や人に近づき過ぎた時に、警報とブレーキで助ける仕組みは全部に付きます。"}, {"t": 523.0666666666667, "x": "売り出した時の仕組みから、デュアルセンサーブレーキサポートIIに変わりました。"}, {"t": 528.3666666666667, "x": "車線から外れそうな時に、ハンドルで戻そうとする働きも付きます。"}, {"t": 533.4666666666667, "x": "体を守る袋は前の2人の前と横、それに窓の側にも付きます。"}, {"t": 539.6666666666666, "x": "ところが踏み間違いに備える仕組みは、オートマだけです。"}, {"t": 543.9, "x": "前や後ろに物がある時に強く踏むと、エンジンの力をおさえます。"}, {"t": 549.1666666666666, "x": "ゆっくり進む時に止まろうとするブレーキもオートマだけです。"}, {"t": 553.6333333333333, "x": "手で変える5速には、前と後ろの踏み間違いの備えもこのブレーキも付きません。"}, {"t": 559.8333333333334, "x": "前の車について走る仕組みも、止まるまでついていくのはオートマです。"}, {"t": 564.8666666666667, "x": "5速は時速30キロより速い時に使う形になります。"}, {"t": 569.3, "x": "左足を置く台もオートマにだけ付きます。"}, {"t": 572.8, "x": "止めておくブレーキは、電気ではなく機械で効かせる形です。"}, {"t": 578.2, "x": "ですからノマドを選ぶなら、オートマの一択だと店長は考えます。"}, {"t": 583.2333333333333, "x": "スズキはノマドを、全部の車が寒い土地で使うことを考えた作りだと書いています。"}, {"t": 590.1333333333333, "x": "雪の多い町で選ぶかたには、そこは心強い点です。"}, {"t": 596.4333333333333, "x": "ここまで聞いて、それでも乗りたいかたもいるはずです。"}, {"t": 600.3, "x": "店長がお願いする約束は次の4つです。"}, {"t": 604.0333333333333, "x": "1つ目はオートマを選ぶことです。"}, {"t": 606.5666666666667, "x": "2つ目は、いつもの駐車場と車庫に、切り返し少なく入れられることです。"}, {"t": 612.1666666666666, "x": "3つ目は、雪の日のレバーの切りかえを、苦にせず覚えられることです。"}, {"t": 617.8333333333334, "x": "4つ目は、山や雪の道へ出かける用事が、暮らしの中にあることです。"}, {"t": 623.6, "x": "この4つがそろうなら、店長はもう止めません。"}, {"t": 627.3333333333334, "x": "ノマドは長く付き合える、頼もしい道具になります。"}, {"t": 631.3666666666667, "x": "乗りはじめの冬は、雪の少ない日にレバーの練習をしておきましょう。"}, {"t": 636.7666666666667, "x": "1つでも欠けるなら次の章の車を見比べてください。"}, {"t": 642.7, "x": "クロスビーは2025年10月2日に新しい形になった、スズキの5人乗りです。"}, {"t": 649.7666666666667, "x": "勧めるのは、上の形のハイブリッドMZの四輪駆動です。"}, {"t": 654.8, "x": "値段は250万300円で、ノマドより42万5700円安くなります。"}, {"t": 661.6333333333333, "x": "長さは3760ミリ、幅は1670ミリ、高さは1705ミリです。"}, {"t": 668.9666666666667, "x": "幅はノマドより25ミリ広いので、そこは車庫で測ってください。"}, {"t": 674.0, "x": "車の底と地面のすき間は180ミリで、ノマドより30ミリ低くなります。"}, {"t": 680.2333333333333, "x": "変速はCVTと呼ぶオートマだけで、踏み間違いに備える仕組みは全部に付きます。"}, {"t": 686.7, "x": "運転席の座面の高さを変える仕組みも、全部の形に付いています。"}, {"t": 692.3, "x": "中の長さは2165ミリで、ノマドより255ミリ長くなります。"}, {"t": 698.7666666666667, "x": "エンジンは1.2リットルで、小さなモーターが走りを手伝う形です。"}, {"t": 704.0333333333333, "x": "燃料の入る量は30リットルで、こちらもレギュラーで走ります。"}, {"t": 708.8333333333334, "x": "斜め後ろの車を知らせて、降りる時にも知らせる仕組みも付きます。"}, {"t": 713.9666666666667, "x": "止めておくブレーキはスイッチ式で、信号待ちで止まったままにする働きもあります。"}, {"t": 720.1666666666666, "x": "前の車について走る仕組みは、止まったあとも止めておいてくれます。"}, {"t": 725.2666666666667, "x": "雪の時の走りの切りかえや、急な下り坂の仕組みも四輪駆動に付きます。"}, {"t": 731.4333333333333, "x": "寒い朝にうれしいハンドルを温める装備もこのMZに付いています。"}, {"t": 736.9333333333333, "x": "もっと安くしたいかたは、下の形のMXの四輪駆動で233万3100円です。"}, {"t": 744.4333333333333, "x": "ただしMXは止めておくブレーキが足で踏む形になります。"}, {"t": 749.2333333333333, "x": "信号待ちで止まったままにする働きも、MXには付きません。"}, {"t": 754.1, "x": "ノマドのような角ばった見た目ではありませんが、遊びに出かける雰囲気はあります。"}, {"t": 761.0666666666667, "x": "では今日のお話をまとめます。"}, {"t": 763.7666666666667, "x": "70代の毎日の足としては、ジムニーノマドは一度止めます。"}, {"t": 768.7, "x": "理由の1つ目は、回る円の半径が5.7メートルと大きいことです。"}, {"t": 774.5, "x": "2つ目は、重さが1210キロで燃費が1リットルあたり13.6キロのことです。"}, {"t": 781.5333333333333, "x": "3つ目は、雪の日に四輪駆動をレバーで切りかえる形のことです。"}, {"t": 786.9666666666667, "x": "4つ目は、座面の高さを変える仕組みが装備の表に見当たらないことです。"}, {"t": 792.5666666666667, "x": "そして踏み間違いに備える仕組みは、オートマにだけ付きます。"}, {"t": 797.2666666666667, "x": "それでも乗るなら、オートマを選んで4つの約束を守ってください。"}, {"t": 802.3, "x": "欠けるなら、クロスビーのMZの四輪駆動をお勧めします。"}, {"t": 807.3333333333334, "x": "回る円は1メートル小さく、5人乗れて、42万5700円安い車です。"}, {"t": 814.8333333333334, "x": "迷った時はいつもの駐車場に2台とも入れてみてください。"}, {"t": 819.5, "x": "ノマドとクロスビーの数字は、12月の初めにスズキの資料から書き出しました。"}, {"t": 825.4666666666667, "x": "仕様の変更があると、値段も装備もそのたびに変わっていきます。"}, {"t": 830.5, "x": "決める前に、お店でいちばん新しい表を一緒に見てもらってください。"}, {"t": 835.9, "x": "今日のお話はここまでです。またお店の前でお待ちしています。"}], "w": 720, "h": 405, "n_cuts": 0, "noimage": true};
+const a=document.getElementById('a');
+const now=document.getElementById('now'), nl=document.getElementById('nextline');
+const pp=document.getElementById('pp'), sk=document.getElementById('sk');
+const tm=document.getElementById('tm'), bdg=document.getElementById('bdg');
+const SMOOTH=matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth';
+document.getElementById('ttl').innerHTML=D.name+
+  '<span class="meta">'+fmt(D.dur)+'　字幕'+D.subs.length+'　（音声＋字幕だけ）</span>';
+
+function fmt(s){s=Math.max(0,s|0);return (s/60|0)+':'+String(s%60).padStart(2,'0')}
+function subIdx(t){let lo=0,hi=D.subs.length-1,r=-1;
+  while(lo<=hi){const m=(lo+hi)>>1; if(D.subs[m].t<=t){r=m;lo=m+1}else hi=m-1} return r}
+
+let cur=-2;
+function paint(t){
+  const i=subIdx(t);
+  if(i!==cur){cur=i;
+    now.textContent = i<0 ? (D.subs.length?'（ここはまだ字幕がありません）'
+                                          :'（この回に字幕はありません）')
+                         : D.subs[i].x;
+    const n=D.subs[i+1]; nl.textContent = n ? '次　'+n.x : '';
+    bdg.textContent = D.subs.length ? '字幕 '+(i+1)+' / '+D.subs.length : '字幕なし';
+    mark('subs',i);
+  }
+  tm.textContent=fmt(t)+' / '+fmt(D.dur);
+  if(!sk.dragging) sk.value=Math.round(t/D.dur*1000);
+}
+function mark(pane,i){
+  const el=document.getElementById(pane);
+  if(el.dataset.on==i) return; el.dataset.on=i;
+  el.querySelectorAll('.on').forEach(x=>x.classList.remove('on'));
+  const t=el.children[i]; if(!t) return; t.classList.add('on');
+  if(!el.hidden){const r=t.offsetTop-el.clientHeight/2; el.scrollTo({top:r,behavior:SMOOTH})}
+}
+
+D.subs.forEach(s=>{const d=document.createElement('div');d.className='row';
+  d.innerHTML='<b></b><span></span>';
+  d.querySelector('b').textContent=fmt(s.t);
+  d.querySelector('span').textContent=s.x;
+  d.onclick=()=>go(s.t); document.getElementById('subs').appendChild(d)});
+const mk=document.getElementById('mk');
+D.subs.forEach(s=>{const i=document.createElement('i');
+  i.style.left=(s.t/D.dur*100)+'%'; mk.appendChild(i)});
+
+function go(t){a.currentTime=Math.min(Math.max(0,t)+0.01,Math.max(0.05,D.dur-0.05)); paint(a.currentTime)}
+pp.onclick=()=>a.paused?a.play():a.pause();
+const SPEEDS=[1,1.25,1.5,1.75,2,3,0.75],SPN=['等速','1.25倍','1.5倍','1.75倍','2倍','3倍','0.75倍'];
+let si=0; const sp=document.getElementById('sp');
+sp.onclick=()=>{si=(si+1)%SPEEDS.length; a.playbackRate=SPEEDS[si];
+  a.preservesPitch=a.mozPreservesPitch=a.webkitPreservesPitch=true; sp.textContent=SPN[si]};
+a.onplay=()=>pp.textContent='❚❚ 停止'; a.onpause=()=>pp.textContent='▶ 再生';
+a.ontimeupdate=()=>paint(a.currentTime);
+sk.oninput=()=>{sk.dragging=1; go(sk.value/1000*D.dur)};
+sk.onchange=()=>sk.dragging=0;
+document.getElementById('pv').onclick=()=>{const i=subIdx(a.currentTime);
+  go(i>0?D.subs[i-1].t:0)};
+document.getElementById('nx').onclick=()=>{const i=subIdx(a.currentTime);
+  if(i+1<D.subs.length) go(D.subs[i+1].t)};
+addEventListener('keydown',e=>{const k=e.key;
+  if(k===' '){e.preventDefault();pp.onclick()}
+  else if(k==='ArrowRight')go(a.currentTime+5); else if(k==='ArrowLeft')go(a.currentTime-5);
+  else if(k==='ArrowDown'){e.preventDefault();document.getElementById('nx').onclick()}
+  else if(k==='ArrowUp'){e.preventDefault();document.getElementById('pv').onclick()}
+  else if(k==='s'||k==='S')sp.onclick()});
+paint(0);
+</script>
