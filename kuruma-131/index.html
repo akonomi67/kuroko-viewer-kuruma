@@ -1,0 +1,133 @@
+<title>ヴェゼルとカローラクロスどっち</title>
+<style>
+:root{--bg:#f6f4f1;--panel:#fffefc;--ink:#1c1a19;--dim:#6e6862;--line:#e2ded7;--accent:#b8422f}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#17161a;--panel:#201e23;--ink:#ece8e4;--dim:#9b948d;--line:#33303a;--accent:#e0705a}}
+:root[data-theme="dark"]{--bg:#17161a;--panel:#201e23;--ink:#ece8e4;--dim:#9b948d;--line:#33303a;--accent:#e0705a}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);margin:0;-webkit-text-size-adjust:100%;
+  font:16px/1.7 -apple-system,BlinkMacSystemFont,"Hiragino Sans","Yu Gothic UI",sans-serif}
+.wrap{max-width:1000px;margin:0 auto;padding:16px}
+h1{font-size:17px;margin:4px 0 14px;font-weight:600;letter-spacing:.02em}
+.meta{color:var(--dim);font-size:13px;font-weight:400;margin-left:8px}
+.stage{background:var(--panel);border:1px solid var(--line);border-radius:12px;position:relative;
+  min-height:40vh;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:46px 20px 26px;box-shadow:0 2px 14px rgba(0,0,0,.10)}
+#now{margin:0;text-align:center;white-space:pre-wrap;word-break:break-word;font-weight:700;
+  font-size:clamp(23px,5.4vw,42px);line-height:1.5;letter-spacing:.01em}
+#nextline{margin:16px 0 0;text-align:center;white-space:pre-wrap;word-break:break-word;
+  color:var(--dim);font-size:clamp(13px,2.8vw,17px);line-height:1.6}
+.badge{position:absolute;left:12px;top:12px;background:rgba(127,127,127,.16);color:var(--dim);
+  font-size:12px;padding:3px 9px;border-radius:20px;line-height:1.6;letter-spacing:.04em}
+.bar{display:flex;align-items:center;gap:10px;margin:12px 0 6px;flex-wrap:wrap}
+button{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:8px;
+  padding:9px 14px;font-size:15px;cursor:pointer;font-family:inherit}
+button:active{transform:translateY(1px)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+button.play{background:var(--accent);color:#fff;border-color:transparent;min-width:80px;font-weight:600}
+.time{font-variant-numeric:tabular-nums;color:var(--dim);font-size:13px;margin-left:auto}
+input[type=range]{width:100%;accent-color:var(--accent)}
+.marks{position:relative;height:7px;margin:2px 0 14px}
+.marks i{position:absolute;top:0;width:1px;height:7px;background:var(--line)}
+.tabs{display:flex;gap:6px;margin:18px 0 10px;border-bottom:1px solid var(--line)}
+.tabs button{border:0;border-bottom:2px solid transparent;border-radius:0;background:none;
+  color:var(--ink);padding:7px 12px;font-weight:600}
+.list{max-height:46vh;overflow:auto;border:1px solid var(--line);border-radius:10px;background:var(--panel);
+  -webkit-overflow-scrolling:touch}
+.row{display:flex;gap:12px;padding:11px 14px;border-bottom:1px solid var(--line);cursor:pointer}
+.row:last-child{border-bottom:0}
+.row:hover{background:rgba(127,127,127,.07)}
+.row.on{background:rgba(184,66,47,.12)}
+.row b{color:var(--dim);font-variant-numeric:tabular-nums;font-weight:500;font-size:13px;
+  min-width:48px;flex:none;padding-top:2px}
+.row span{white-space:pre-wrap;flex:1;font-size:16px;line-height:1.65}
+.tip{color:var(--dim);font-size:12.5px;margin:10px 2px 0}
+@media(max-width:620px){.wrap{padding:10px}.time{font-size:12px}
+  .bar button{padding:9px 11px;font-size:14px}.stage{padding:42px 14px 22px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style>
+<div class="wrap">
+<h1 id="ttl"></h1>
+<div class="stage"><div class="badge" id="bdg"></div>
+  <p id="now"></p><p id="nextline"></p></div>
+<div class="bar">
+  <button class="play" id="pp">▶ 再生</button>
+  <button id="pv">◀ 前の字幕</button>
+  <button id="nx">次の字幕 ▶</button>
+  <button id="sp">等速</button>
+  <span class="time" id="tm">0:00 / 0:00</span>
+</div>
+<input type="range" id="sk" min="0" max="1000" value="0">
+<div class="marks" id="mk"></div>
+<div class="tabs"><button class="on">字幕</button></div>
+<div class="list" id="subs"></div>
+<p class="tip">スペース＝再生/停止　←→＝5秒送り　↑↓＝字幕送り。字幕をタップするとそこへ飛びます。</p>
+</div>
+<audio id="a" src="audio.mp3" preload="auto"></audio>
+<script>
+const D={"name": "ヴェゼルとカローラクロスどっち", "file": "131_ヴェゼルとカローラクロスどっち", "dur": 853.16665625, "segs": [], "subs": [{"t": 0.0, "x": "こんにちは、「となりの車屋さん」の店長です。"}, {"t": 2.7333333333333334, "x": "今日はホンダのヴェゼルとトヨタのカローラ クロスをくらべます。"}, {"t": 7.233333333333333, "x": "先に答えを言うと、70代のかたにはカローラ クロスを勧めます。"}, {"t": 13.4, "x": "決め手はいちばん手ごろな形に初めから付いてくる安全の装備です。"}, {"t": 18.6, "x": "どちらも屋根の高さが1.6メートル前後の背の高すぎないSUVです。"}, {"t": 24.566666666666666, "x": "ヴェゼルは1580ミリで、カローラ クロスは1620ミリです。"}, {"t": 30.3, "x": "今日くらべるのは2台ともハイブリッドのいちばん手ごろな形です。"}, {"t": 34.766666666666666, "x": "ヴェゼルはe:HEV Xで、カローラ クロスはSという形です。"}, {"t": 40.4, "x": "2台とも5人乗りの車です。"}, {"t": 43.0, "x": "どちらも前のタイヤを回す形どうしでくらべます。"}, {"t": 47.4, "x": "この2つは値段の差がわずか5万8300円しかありません。"}, {"t": 52.63333333333333, "x": "値段で決められないので、中身の違いがそのまま答えになります。"}, {"t": 57.43333333333333, "x": "ただ、車庫がせまいかたにはヴェゼルが合う場面もあります。"}, {"t": 62.233333333333334, "x": "値段と大きさ、中の広さ、走り、安全、冬の装備の順に見ていきます。"}, {"t": 70.5, "x": "最初は値段です。"}, {"t": 72.33333333333333, "x": "カローラ クロスのSは298万1000円です。"}, {"t": 77.26666666666667, "x": "ヴェゼルのe:HEV Xは303万9300円です。"}, {"t": 82.53333333333333, "x": "どちらもメーカー希望小売価格で、消費税が入った値段です。"}, {"t": 87.36666666666666, "x": "2台の差は5万8300円で、カローラ クロスのほうが安くなります。"}, {"t": 93.53333333333333, "x": "四輪駆動にすると、カローラ クロスは25万8500円上がります。"}, {"t": 99.86666666666666, "x": "ヴェゼルの四輪駆動は22万円上がるので、上がり幅は小さめです。"}, {"t": 105.26666666666667, "x": "四輪駆動どうしでは、カローラ クロスが323万9500円です。"}, {"t": 112.0, "x": "ヴェゼルは325万9300円で、差は1万9800円に縮まります。"}, {"t": 119.23333333333333, "x": "カローラ クロスのSには注文の時に足せる安全の装備があります。"}, {"t": 124.96666666666667, "x": "斜め後ろの車を知らせる仕組みで、値段は5万600円です。"}, {"t": 130.13333333333333, "x": "これを足しても303万1600円で、まだヴェゼルより7700円安いのです。"}, {"t": 136.7, "x": "ヴェゼルのXの装備表にはこの仕組みがありません。"}, {"t": 140.33333333333334, "x": "付けたい時は、上のe:HEV Zという形を選ぶことになります。"}, {"t": 146.3, "x": "Zの値段は328万7900円で、Xより24万8600円上がります。"}, {"t": 153.83333333333334, "x": "この話はあとの章でくわしくお話しします。"}, {"t": 158.83333333333334, "x": "次は外から見た車の大きさです。"}, {"t": 161.83333333333334, "x": "長さはヴェゼルが4340ミリで、カローラ クロスは4455ミリです。"}, {"t": 168.86666666666667, "x": "ヴェゼルのほうが11.5センチ短くなっています。"}, {"t": 172.76666666666668, "x": "幅はヴェゼルが1790ミリで、カローラ クロスは1825ミリです。"}, {"t": 179.53333333333333, "x": "こちらもヴェゼルのほうが3.5センチ細い車です。"}, {"t": 183.43333333333334, "x": "屋根の高さはカローラ クロスのほうが4センチ高くなります。"}, {"t": 188.06666666666666, "x": "どちらも幅が1700ミリを超えるので、3ナンバーの車になります。"}, {"t": 193.23333333333332, "x": "前と後ろのタイヤの間はヴェゼルが2610ミリです。"}, {"t": 198.03333333333333, "x": "カローラ クロスは2640ミリで、3センチ長くなっています。"}, {"t": 203.86666666666667, "x": "ところが小回りの数字は、カローラ クロスのほうが小さいのです。"}, {"t": 209.06666666666666, "x": "カローラ クロスは5.2メートルで、ヴェゼルは5.3メートルです。"}, {"t": 214.43333333333334, "x": "カローラ クロスは、上の形でも5.2メートルのまま変わりません。"}, {"t": 219.8, "x": "車の底と地面のすき間は、ヴェゼルの前輪駆動で185ミリです。"}, {"t": 225.46666666666667, "x": "カローラ クロスは160ミリで、ヴェゼルのほうが2.5センチ高くなります。"}, {"t": 231.73333333333332, "x": "車庫の幅や奥行きにゆとりがないなら、ヴェゼルの小ささは助けになります。"}, {"t": 238.73333333333332, "x": "外は小さいヴェゼルですが、中の広さは少し事情が違います。"}, {"t": 244.06666666666666, "x": "車の中の長さはヴェゼルが2020ミリです。"}, {"t": 248.13333333333333, "x": "カローラ クロスは1800ミリで、ヴェゼルが22センチ長くなります。"}, {"t": 254.1, "x": "後ろの席でひざの前にゆとりがあるのは、ヴェゼルのほうです。"}, {"t": 258.7, "x": "一方で中の横幅はカローラ クロスが1505ミリあります。"}, {"t": 263.8666666666667, "x": "ヴェゼルは1445ミリなので、カローラ クロスが6センチ広い計算です。"}, {"t": 270.9, "x": "中の天井の高さはカローラ クロスが1260ミリです。"}, {"t": 276.26666666666665, "x": "ヴェゼルは1225ミリで、カローラ クロスが3.5センチ高くなります。"}, {"t": 282.96666666666664, "x": "ご夫婦で前に並んで座る時は、肩のまわりのゆとりが効いてきます。"}, {"t": 288.2, "x": "カローラ クロスの後ろの席は、背もたれの角度を二段階に変えられます。"}, {"t": 293.8666666666667, "x": "ヴェゼルの後ろの席は、座る面をはね上げて床に物を立てられます。"}, {"t": 299.1333333333333, "x": "後ろの席はどちらも左右を6対4に分けて倒せる作りです。"}, {"t": 304.1666666666667, "x": "後ろの席に風が出る吹き出し口は、2台とも初めから付いています。"}, {"t": 309.56666666666666, "x": "後ろの席の人が使える充電の差し込み口も2台に2つずつあります。"}, {"t": 315.03333333333336, "x": "後ろに人を乗せる日が多いならヴェゼル、前の2人ならカローラ クロスです。"}, {"t": 322.9, "x": "ここからは走った時の違いです。"}, {"t": 325.76666666666665, "x": "車の重さはヴェゼルが1350キロで、カローラ クロスは1370キロです。"}, {"t": 332.6666666666667, "x": "差は20キロしかなく、重さはほとんど同じと考えてよいでしょう。"}, {"t": 337.8333333333333, "x": "エンジンの力はヴェゼルが106馬力です。"}, {"t": 341.2, "x": "カローラ クロスのエンジンは98馬力です。"}, {"t": 345.2, "x": "モーターの力はヴェゼルが131馬力です。"}, {"t": 348.96666666666664, "x": "カローラ クロスの前のモーターは95馬力です。"}, {"t": 353.6333333333333, "x": "モーターの数字は、ヴェゼルのほうがはっきり大きくなっています。"}, {"t": 358.1333333333333, "x": "タイヤはヴェゼルのXが16インチで、カローラ クロスのSは17インチです。"}, {"t": 364.6333333333333, "x": "燃費の試験の数字は、カローラ クロスが1リットルで26.4キロです。"}, {"t": 370.8666666666667, "x": "ヴェゼルは26.0キロで、差は0.4キロしかありません。"}, {"t": 376.0, "x": "ガソリンのタンクはヴェゼルが40リットルで、カローラ クロスは36リットルです。"}, {"t": 383.23333333333335, "x": "試験の燃費で満タンから走れる道のりを出してみます。"}, {"t": 387.3333333333333, "x": "ヴェゼルは1040キロで、カローラ クロスは約950キロです。"}, {"t": 392.76666666666665, "x": "遠出の時にガソリンを入れる回数は、ヴェゼルのほうが少なくてすみます。"}, {"t": 398.1333333333333, "x": "試験の数字なので、冬の暖房や短い道のりでは下がると思ってください。"}, {"t": 405.56666666666666, "x": "では安全の装備です。"}, {"t": 407.76666666666665, "x": "まず2台に共通するものから見ていきます。"}, {"t": 411.2, "x": "前の車や人にぶつかりそうな時に、自分でブレーキをかける仕組みは両方にあります。"}, {"t": 417.6, "x": "高速道路で前の車についていく仕組みも、2台とも全部の形に付きます。"}, {"t": 423.23333333333335, "x": "白い線をはみ出しそうな時に、知らせたり戻したりする働きも共通です。"}, {"t": 428.56666666666666, "x": "止めておくブレーキをスイッチでかける形は、2台とも全部に付きます。"}, {"t": 434.5, "x": "赤信号で止まったあと、足を離しても車が動かない働きも2台にあります。"}, {"t": 440.8333333333333, "x": "駐車場で壁や柱に近づくと知らせる仕組みも、両方にあります。"}, {"t": 446.3666666666667, "x": "前の車が動き出したのを知らせる働きも、2台ともに付いています。"}, {"t": 451.76666666666665, "x": "カローラ クロスは、信号が青に変わったのを知らせる働きも付きます。"}, {"t": 457.3333333333333, "x": "坂で発進する時に車が下がりにくい仕組みも2台にあります。"}, {"t": 462.1333333333333, "x": "急ブレーキの時にランプで後ろの車へ知らせる仕組みも共通です。"}, {"t": 466.8333333333333, "x": "体を守る袋は、2台ともハンドルと助手席、前の席の横、窓ぞいにあります。"}, {"t": 473.9, "x": "カローラ クロスには、運転席のひざを守る袋も加わります。"}, {"t": 478.9, "x": "ハンドルの上下と前後の調節、運転席の高さの調節も2台にあります。"}, {"t": 486.1666666666667, "x": "ここからが今日の答えを分ける話です。"}, {"t": 489.1666666666667, "x": "カローラ クロスには、ドライバー異常時対応システムが全部に付きます。"}, {"t": 494.8333333333333, "x": "車線の真ん中を保つ働きを使っている時に、運転の操作が止まると働きます。"}, {"t": 501.03333333333336, "x": "まず音と表示で知らせ、速さを少しずつ落として操作をうながします。"}, {"t": 506.6333333333333, "x": "それでも動かない時は、ハザードとホーンで周りに知らせます。"}, {"t": 511.3, "x": "そのうえで、走っている車線の中で車を止めてくれます。"}, {"t": 515.6666666666666, "x": "止まったあとは鍵を開け、助けを呼ぶ連絡までつないでくれます。"}, {"t": 520.8, "x": "働くのは、高速道路のような車の専用の道を約50キロ以上で走る時です。"}, {"t": 527.7, "x": "体の具合を直接見ているわけではないと、トヨタも断っています。"}, {"t": 532.9, "x": "それでも、もしもの時に車線の中で止まってくれる仕組みは心強いものです。"}, {"t": 538.5, "x": "この仕組みはヴェゼルの装備表には見当たりません。"}, {"t": 542.0, "x": "カローラ クロスには、危ない所に近づきすぎないよう助ける働きもあります。"}, {"t": 548.1, "x": "歩く人や止まっている車の横で、ハンドルとブレーキを軽く助けます。"}, {"t": 553.5666666666667, "x": "前の車に近づいた時やカーブの手前では、アクセルを離すと速さを落とします。"}, {"t": 560.3, "x": "トヨタはカローラ クロスの全部がサポカーSワイドに当たると書いています。"}, {"t": 567.6, "x": "次は車線を変える時の話です。"}, {"t": 570.3, "x": "斜め後ろの車を知らせる仕組みは、ドアの鏡の中のランプで知らせます。"}, {"t": 576.1333333333333, "x": "トヨタの説明では、隣の車線の約60メートル後ろまで見ています。"}, {"t": 581.5666666666667, "x": "カローラ クロスのSでは、この仕組みが注文の時に足せる装備です。"}, {"t": 587.1, "x": "5万600円を足すと、降りる時の働きも一緒に付いてきます。"}, {"t": 592.0666666666667, "x": "ドアを開ける時に、後ろから来る自転車などを知らせる働きです。"}, {"t": 596.8666666666667, "x": "駐車場から下がる時に、横から来る車を知らせて止める働きも加わります。"}, {"t": 602.7333333333333, "x": "ヴェゼルでこの仕組みが付くのは、e:HEV Zより上の形だけです。"}, {"t": 608.1, "x": "Xの装備表には、注文の時に足せる装備としても載っていません。"}, {"t": 613.1, "x": "Zにすると値段はカローラ クロスのSに足した時より25万6300円高くなります。"}, {"t": 620.7666666666667, "x": "首を大きく回すのが、年を重ねるとだんだんつらくなってきます。"}, {"t": 625.8666666666667, "x": "車線を変える時の見落としを助けてくれる装備は、70代の味方です。"}, {"t": 631.6666666666666, "x": "カローラ クロスなら、足しても値段はヴェゼルのXより安いままです。"}, {"t": 637.3333333333334, "x": "ここが今日いちばんお伝えしたい違いです。"}, {"t": 642.0666666666667, "x": "ここでヴェゼルのよいところもお話しします。"}, {"t": 645.3333333333334, "x": "ヴェゼルは前の2つの席を温める仕組みが全部に付きます。"}, {"t": 649.7, "x": "カローラ クロスのSには席を温める仕組みがありません。"}, {"t": 654.0333333333333, "x": "そのかわり、ハンドルを温める仕組みを1万1000円で足せます。"}, {"t": 659.0666666666667, "x": "ヴェゼルのXには、ハンドルを温める仕組みは付きません。"}, {"t": 663.1, "x": "冷えやすいのが手か腰かで、ありがたい装備が変わります。"}, {"t": 667.7, "x": "ヴェゼルには、急な下り坂で速さを低くおさえる仕組みも全部に付きます。"}, {"t": 673.5333333333333, "x": "四輪駆動にすると、2台の性格の違いがもう少し見えてきます。"}, {"t": 678.9666666666667, "x": "ヴェゼルの四輪駆動は底のすき間が170ミリになります。"}, {"t": 683.5, "x": "燃費は1リットルで21.5キロに下がります。"}, {"t": 687.4333333333333, "x": "カローラ クロスの四輪駆動は底のすき間が160ミリのままです。"}, {"t": 693.1666666666666, "x": "燃費は24.6キロで、ヴェゼルの四輪駆動より3.1キロよい数字です。"}, {"t": 699.5333333333333, "x": "カローラ クロスの四輪駆動は、寒い土地向けの作りが初めから付きます。"}, {"t": 705.7666666666667, "x": "ヴェゼルのXの四輪駆動には、前の窓ガラスの熱線とドアの鏡を温める仕組みが付きます。"}, {"t": 713.5, "x": "雪道を毎年走るかたは、どちらの四輪駆動も選んでよいでしょう。"}, {"t": 720.8333333333334, "x": "もちろん、ヴェゼルを選んだほうがよいかたもいます。"}, {"t": 724.4666666666667, "x": "ひとつめは、車庫の幅や奥行きにゆとりがないかたです。"}, {"t": 728.7666666666667, "x": "11.5センチ短くて、3.5センチ細い差がそのまま効いてきます。"}, {"t": 734.6333333333333, "x": "ふたつめは、後ろの席に人を乗せることが多いかたです。"}, {"t": 739.4333333333333, "x": "中の長さが22センチ長いので、後ろの人の足元にゆとりがあります。"}, {"t": 745.0, "x": "みっつめは、冬の朝に座席を温めたいかたです。"}, {"t": 749.2, "x": "よっつめは、遠出が多く給油の回数を減らしたいかたです。"}, {"t": 753.9666666666667, "x": "いつつめは雪の多い道で底の高さがほしいかたです。"}, {"t": 758.5666666666667, "x": "前輪駆動どうしならヴェゼルの底が2.5センチ高くなります。"}, {"t": 763.8, "x": "ただし、斜め後ろの車を知らせる仕組みはXに付きません。"}, {"t": 768.4, "x": "ヴェゼルにするなら、その分だけ首を回して目で確かめる習慣を続けてください。"}, {"t": 775.7333333333333, "x": "では今日のお話をまとめます。"}, {"t": 778.4666666666667, "x": "70代のかたに勧めるのはカローラ クロスのSです。"}, {"t": 782.8666666666667, "x": "理由の1つ目は、もしもの時に車線の中で止める仕組みが全部に付くことです。"}, {"t": 788.8333333333334, "x": "2つ目は、斜め後ろの車を知らせる仕組みを5万600円で足せることです。"}, {"t": 794.6666666666666, "x": "3つ目は、それを足してもヴェゼルのXより7700円安いことです。"}, {"t": 800.6666666666666, "x": "小回りも5.2メートルで、ヴェゼルより10センチ小さく回れます。"}, {"t": 806.1333333333333, "x": "前輪駆動どうしの燃費もカローラ クロスが0.4キロよい数字でした。"}, {"t": 811.6333333333333, "x": "一方で、車庫がせまいかたや後ろの席に人をよく乗せるかたもいます。"}, {"t": 816.7333333333333, "x": "そういうかたには、一回り小さくて中の長いヴェゼルが合います。"}, {"t": 821.7666666666667, "x": "冬に座席を温めたいかたにも、ヴェゼルのほうがうれしい作りです。"}, {"t": 827.1333333333333, "x": "迷った時は、車庫の幅と奥行きをメジャーで測ってからお店へ来てください。"}, {"t": 832.3666666666667, "x": "数字は12月の初めに、ホンダとトヨタが出している表と値段のページで見ました。"}, {"t": 838.4, "x": "改良が入ると、値段や装備が変わることもあります。"}, {"t": 842.5666666666667, "x": "買う前にお店でその時のいちばん新しい表をもらってください。"}, {"t": 847.2666666666667, "x": "今日のお話はここまでです。またお店の前でお待ちしています。"}], "w": 720, "h": 405, "n_cuts": 0, "noimage": true};
+const a=document.getElementById('a');
+const now=document.getElementById('now'), nl=document.getElementById('nextline');
+const pp=document.getElementById('pp'), sk=document.getElementById('sk');
+const tm=document.getElementById('tm'), bdg=document.getElementById('bdg');
+const SMOOTH=matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth';
+document.getElementById('ttl').innerHTML=D.name+
+  '<span class="meta">'+fmt(D.dur)+'　字幕'+D.subs.length+'　（音声＋字幕だけ）</span>';
+
+function fmt(s){s=Math.max(0,s|0);return (s/60|0)+':'+String(s%60).padStart(2,'0')}
+function subIdx(t){let lo=0,hi=D.subs.length-1,r=-1;
+  while(lo<=hi){const m=(lo+hi)>>1; if(D.subs[m].t<=t){r=m;lo=m+1}else hi=m-1} return r}
+
+let cur=-2;
+function paint(t){
+  const i=subIdx(t);
+  if(i!==cur){cur=i;
+    now.textContent = i<0 ? (D.subs.length?'（ここはまだ字幕がありません）'
+                                          :'（この回に字幕はありません）')
+                         : D.subs[i].x;
+    const n=D.subs[i+1]; nl.textContent = n ? '次　'+n.x : '';
+    bdg.textContent = D.subs.length ? '字幕 '+(i+1)+' / '+D.subs.length : '字幕なし';
+    mark('subs',i);
+  }
+  tm.textContent=fmt(t)+' / '+fmt(D.dur);
+  if(!sk.dragging) sk.value=Math.round(t/D.dur*1000);
+}
+function mark(pane,i){
+  const el=document.getElementById(pane);
+  if(el.dataset.on==i) return; el.dataset.on=i;
+  el.querySelectorAll('.on').forEach(x=>x.classList.remove('on'));
+  const t=el.children[i]; if(!t) return; t.classList.add('on');
+  if(!el.hidden){const r=t.offsetTop-el.clientHeight/2; el.scrollTo({top:r,behavior:SMOOTH})}
+}
+
+D.subs.forEach(s=>{const d=document.createElement('div');d.className='row';
+  d.innerHTML='<b></b><span></span>';
+  d.querySelector('b').textContent=fmt(s.t);
+  d.querySelector('span').textContent=s.x;
+  d.onclick=()=>go(s.t); document.getElementById('subs').appendChild(d)});
+const mk=document.getElementById('mk');
+D.subs.forEach(s=>{const i=document.createElement('i');
+  i.style.left=(s.t/D.dur*100)+'%'; mk.appendChild(i)});
+
+function go(t){a.currentTime=Math.min(Math.max(0,t)+0.01,Math.max(0.05,D.dur-0.05)); paint(a.currentTime)}
+pp.onclick=()=>a.paused?a.play():a.pause();
+const SPEEDS=[1,1.25,1.5,1.75,2,3,0.75],SPN=['等速','1.25倍','1.5倍','1.75倍','2倍','3倍','0.75倍'];
+let si=0; const sp=document.getElementById('sp');
+sp.onclick=()=>{si=(si+1)%SPEEDS.length; a.playbackRate=SPEEDS[si];
+  a.preservesPitch=a.mozPreservesPitch=a.webkitPreservesPitch=true; sp.textContent=SPN[si]};
+a.onplay=()=>pp.textContent='❚❚ 停止'; a.onpause=()=>pp.textContent='▶ 再生';
+a.ontimeupdate=()=>paint(a.currentTime);
+sk.oninput=()=>{sk.dragging=1; go(sk.value/1000*D.dur)};
+sk.onchange=()=>sk.dragging=0;
+document.getElementById('pv').onclick=()=>{const i=subIdx(a.currentTime);
+  go(i>0?D.subs[i-1].t:0)};
+document.getElementById('nx').onclick=()=>{const i=subIdx(a.currentTime);
+  if(i+1<D.subs.length) go(D.subs[i+1].t)};
+addEventListener('keydown',e=>{const k=e.key;
+  if(k===' '){e.preventDefault();pp.onclick()}
+  else if(k==='ArrowRight')go(a.currentTime+5); else if(k==='ArrowLeft')go(a.currentTime-5);
+  else if(k==='ArrowDown'){e.preventDefault();document.getElementById('nx').onclick()}
+  else if(k==='ArrowUp'){e.preventDefault();document.getElementById('pv').onclick()}
+  else if(k==='s'||k==='S')sp.onclick()});
+paint(0);
+</script>
