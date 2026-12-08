@@ -1,0 +1,133 @@
+<title>ライズとWR-Vどっち</title>
+<style>
+:root{--bg:#f6f4f1;--panel:#fffefc;--ink:#1c1a19;--dim:#6e6862;--line:#e2ded7;--accent:#b8422f}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#17161a;--panel:#201e23;--ink:#ece8e4;--dim:#9b948d;--line:#33303a;--accent:#e0705a}}
+:root[data-theme="dark"]{--bg:#17161a;--panel:#201e23;--ink:#ece8e4;--dim:#9b948d;--line:#33303a;--accent:#e0705a}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);margin:0;-webkit-text-size-adjust:100%;
+  font:16px/1.7 -apple-system,BlinkMacSystemFont,"Hiragino Sans","Yu Gothic UI",sans-serif}
+.wrap{max-width:1000px;margin:0 auto;padding:16px}
+h1{font-size:17px;margin:4px 0 14px;font-weight:600;letter-spacing:.02em}
+.meta{color:var(--dim);font-size:13px;font-weight:400;margin-left:8px}
+.stage{background:var(--panel);border:1px solid var(--line);border-radius:12px;position:relative;
+  min-height:40vh;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:46px 20px 26px;box-shadow:0 2px 14px rgba(0,0,0,.10)}
+#now{margin:0;text-align:center;white-space:pre-wrap;word-break:break-word;font-weight:700;
+  font-size:clamp(23px,5.4vw,42px);line-height:1.5;letter-spacing:.01em}
+#nextline{margin:16px 0 0;text-align:center;white-space:pre-wrap;word-break:break-word;
+  color:var(--dim);font-size:clamp(13px,2.8vw,17px);line-height:1.6}
+.badge{position:absolute;left:12px;top:12px;background:rgba(127,127,127,.16);color:var(--dim);
+  font-size:12px;padding:3px 9px;border-radius:20px;line-height:1.6;letter-spacing:.04em}
+.bar{display:flex;align-items:center;gap:10px;margin:12px 0 6px;flex-wrap:wrap}
+button{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:8px;
+  padding:9px 14px;font-size:15px;cursor:pointer;font-family:inherit}
+button:active{transform:translateY(1px)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+button.play{background:var(--accent);color:#fff;border-color:transparent;min-width:80px;font-weight:600}
+.time{font-variant-numeric:tabular-nums;color:var(--dim);font-size:13px;margin-left:auto}
+input[type=range]{width:100%;accent-color:var(--accent)}
+.marks{position:relative;height:7px;margin:2px 0 14px}
+.marks i{position:absolute;top:0;width:1px;height:7px;background:var(--line)}
+.tabs{display:flex;gap:6px;margin:18px 0 10px;border-bottom:1px solid var(--line)}
+.tabs button{border:0;border-bottom:2px solid transparent;border-radius:0;background:none;
+  color:var(--ink);padding:7px 12px;font-weight:600}
+.list{max-height:46vh;overflow:auto;border:1px solid var(--line);border-radius:10px;background:var(--panel);
+  -webkit-overflow-scrolling:touch}
+.row{display:flex;gap:12px;padding:11px 14px;border-bottom:1px solid var(--line);cursor:pointer}
+.row:last-child{border-bottom:0}
+.row:hover{background:rgba(127,127,127,.07)}
+.row.on{background:rgba(184,66,47,.12)}
+.row b{color:var(--dim);font-variant-numeric:tabular-nums;font-weight:500;font-size:13px;
+  min-width:48px;flex:none;padding-top:2px}
+.row span{white-space:pre-wrap;flex:1;font-size:16px;line-height:1.65}
+.tip{color:var(--dim);font-size:12.5px;margin:10px 2px 0}
+@media(max-width:620px){.wrap{padding:10px}.time{font-size:12px}
+  .bar button{padding:9px 11px;font-size:14px}.stage{padding:42px 14px 22px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style>
+<div class="wrap">
+<h1 id="ttl"></h1>
+<div class="stage"><div class="badge" id="bdg"></div>
+  <p id="now"></p><p id="nextline"></p></div>
+<div class="bar">
+  <button class="play" id="pp">▶ 再生</button>
+  <button id="pv">◀ 前の字幕</button>
+  <button id="nx">次の字幕 ▶</button>
+  <button id="sp">等速</button>
+  <span class="time" id="tm">0:00 / 0:00</span>
+</div>
+<input type="range" id="sk" min="0" max="1000" value="0">
+<div class="marks" id="mk"></div>
+<div class="tabs"><button class="on">字幕</button></div>
+<div class="list" id="subs"></div>
+<p class="tip">スペース＝再生/停止　←→＝5秒送り　↑↓＝字幕送り。字幕をタップするとそこへ飛びます。</p>
+</div>
+<audio id="a" src="audio.mp3" preload="auto"></audio>
+<script>
+const D={"name": "ライズとWR-Vどっち", "file": "135_ライズとWR-Vどっち", "dur": 888.8, "segs": [], "subs": [{"t": 0.0, "x": "こんにちは、「となりの車屋さん」の店長です。"}, {"t": 3.1333333333333333, "x": "今日はトヨタのライズと、ホンダのWR-Vをくらべます。"}, {"t": 7.633333333333334, "x": "先に答えを言うと、車庫やいつもの駐車場がせまいならライズです。"}, {"t": 13.1, "x": "後ろの席に家族を乗せて遠くへ出かけることが多いなら、WR-Vを勧めます。"}, {"t": 19.6, "x": "どちらも背が少し高くて車の底が地面から高めの小さなSUVです。"}, {"t": 25.9, "x": "くらべる形の値段は、2台とも200万円を少し超えたところです。"}, {"t": 31.2, "x": "WR-Vは2024年3月に売り出された、まだ新しい車です。"}, {"t": 37.3, "x": "ホンダの表には、作っている所はインドのホンダの会社だと書かれています。"}, {"t": 43.166666666666664, "x": "2025年3月には一部の形に改良が入り、黒っぽい特別な形も加わりました。"}, {"t": 50.733333333333334, "x": "ライズは、ガソリンとハイブリッドの両方を選べるトヨタの小さなSUVです。"}, {"t": 56.86666666666667, "x": "同じ値段の帯でも、2台は大きさも走らせかたもかなり違います。"}, {"t": 62.233333333333334, "x": "値段と大きさ、中の広さ、走り、装備、雪道の順に見ていきましょう。"}, {"t": 70.3, "x": "最初は、今日くらべる形の値段です。"}, {"t": 73.56666666666666, "x": "WR-Vはエンジンが1つ、形は前のタイヤを回す形だけです。"}, {"t": 79.76666666666667, "x": "いちばん手ごろなXは214万9400円です。"}, {"t": 84.7, "x": "その上のZという形は239万8000円です。"}, {"t": 89.76666666666667, "x": "ライズにはハイブリッドもありますが、WR-Vにはありません。"}, {"t": 94.5, "x": "そこで今日は、ライズもガソリンで走る形どうしでくらべます。"}, {"t": 100.03333333333333, "x": "ライズのガソリンのGで、前のタイヤを回す形は205万3700円です。"}, {"t": 106.83333333333333, "x": "2台の差は9万5700円で、ライズのほうが安くなります。"}, {"t": 112.13333333333334, "x": "どちらもメーカー希望小売価格で、消費税が入った値段です。"}, {"t": 117.13333333333334, "x": "ライズには、いちばん手ごろなXという形もあります。"}, {"t": 121.56666666666666, "x": "こちらは189万7500円で、WR-VのXより25万1900円安い計算です。"}, {"t": 129.66666666666666, "x": "ただしXには運転席の高さを変える仕組みが付きません。"}, {"t": 134.0, "x": "そのため今日は1つ上のGを相手にします。"}, {"t": 137.5, "x": "WR-Vは、このほかにリサイクルの料金が1万6490円かかります。"}, {"t": 144.43333333333334, "x": "値段だけを見れば、ライズのGが一歩先を行きます。"}, {"t": 150.4, "x": "次は外から見た大きさです。"}, {"t": 152.9, "x": "長さはライズが3995ミリで、WR-Vは4325ミリです。"}, {"t": 160.36666666666667, "x": "WR-Vのほうが33センチ長くなっています。"}, {"t": 165.16666666666666, "x": "幅はライズが1695ミリで、WR-Vは1790ミリです。"}, {"t": 171.93333333333334, "x": "差は9.5センチで、ここが今日の1つ目の分かれ目です。"}, {"t": 176.63333333333333, "x": "国の決まりでは、幅が1700ミリまでなら五ナンバーの車になります。"}, {"t": 182.36666666666667, "x": "WR-Vはこれを超えるので、三ナンバーの車です。"}, {"t": 187.16666666666666, "x": "家の車庫によっては、幅にあまり余裕がないこともあります。"}, {"t": 191.46666666666667, "x": "左右の壁との間が狭い車庫では、ドアを開ける幅に響いてきます。"}, {"t": 196.76666666666668, "x": "屋根までの高さは、ライズが1620ミリでWR-Vが1650ミリです。"}, {"t": 204.03333333333333, "x": "前と後ろのタイヤの間は、ライズの2525ミリにWR-Vは2650ミリです。"}, {"t": 212.33333333333334, "x": "こちらは12.5センチの差で、WR-Vが長くなっています。"}, {"t": 217.76666666666668, "x": "ホンダはこの長さを、まっすぐ走る時の落ち着きと乗り心地のためと説明しています。"}, {"t": 223.6, "x": "今の車庫に入るかどうかは、メジャーで幅を測ってから決めてください。"}, {"t": 230.16666666666666, "x": "大きさの違いは、小回りの数字にも出ます。"}, {"t": 233.8, "x": "ハンドルをいっぱいに切って回る時の半径をくらべます。"}, {"t": 237.7, "x": "ライズのGは4.9メートルで、WR-Vは5.2メートルです。"}, {"t": 244.53333333333333, "x": "半径で30センチの差なので、細い道で向きを変える時に違いが出ます。"}, {"t": 250.43333333333334, "x": "スーパーの駐車場で切り返しの回数が増えるかもしれません。"}, {"t": 254.86666666666667, "x": "駐車場で物に近づくと知らせる仕組みは2台ともに付いています。"}, {"t": 260.1, "x": "ライズの知らせる目は、前に2個と後ろに4個です。"}, {"t": 264.43333333333334, "x": "WR-Vは前と後ろに合わせて8つの目で見張っています。"}, {"t": 269.9, "x": "WR-Vには、鍵をかけると横の鏡がたたまれる働きがZから上に付きます。"}, {"t": 276.8666666666667, "x": "数ではWR-Vが多いのですが、どちらも目で確かめるのが前提です。"}, {"t": 282.8, "x": "まわりを自分の目で見るゆとりは、小さいライズのほうが作りやすいでしょう。"}, {"t": 289.7, "x": "ここからは車の中の話です。"}, {"t": 292.53333333333336, "x": "中の横幅は、ライズが1420ミリでWR-Vが1460ミリです。"}, {"t": 299.1666666666667, "x": "中の天井の高さは、ライズが1250ミリでWR-Vが1280ミリです。"}, {"t": 306.46666666666664, "x": "横にも上にも、WR-Vのほうが3センチから4センチゆとりがあります。"}, {"t": 312.8333333333333, "x": "ホンダは、後ろの席を「足が組めるほどのゆったり足元空間」と書いています。"}, {"t": 319.03333333333336, "x": "後ろの席のためのエアコンの吹き出し口もWR-Vの全部に付いています。"}, {"t": 325.1333333333333, "x": "夏の後ろの席に冷たい風が届くのは乗る人にはうれしいところです。"}, {"t": 330.9, "x": "荷物を積む場所の大きさは、WR-Vが458リットルです。"}, {"t": 336.7, "x": "ライズは床の板を下げた時で369リットルです。"}, {"t": 341.56666666666666, "x": "差は89リットルで、WR-Vの荷物の場所は大きく取られています。"}, {"t": 347.96666666666664, "x": "荷物の場所の奥行きも、WR-Vのほうが8.5センチ長くなっています。"}, {"t": 354.2, "x": "後ろの背もたれは2台とも6対4に分けて倒せます。"}, {"t": 358.4, "x": "WR-Vは後ろの席を倒すと奥行きが2181ミリまで広がります。"}, {"t": 365.1666666666667, "x": "ホンダは27インチの自転車が積めると書いています。"}, {"t": 368.93333333333334, "x": "大きな旅行かばんなら、21インチと25インチを2個ずつ積めるそうです。"}, {"t": 375.06666666666666, "x": "ライズは床の板を二段に使えて、板の下にも物をしまえます。"}, {"t": 380.3, "x": "ふだんの買い物袋ならライズで足りますが、旅行の荷物はWR-Vが楽です。"}, {"t": 387.93333333333334, "x": "次は走りの違いです。"}, {"t": 390.1, "x": "WR-Vのエンジンは1.5リットルで、力は118馬力です。"}, {"t": 395.73333333333335, "x": "ライズのガソリンは1.2リットルで、力は87馬力です。"}, {"t": 401.06666666666666, "x": "WR-Vのほうが31馬力強く、高速道路の合流で余裕があります。"}, {"t": 407.1, "x": "エンジンの中の筒の数も、WR-Vが4つでライズは3つです。"}, {"t": 413.1666666666667, "x": "一方で重さは、ライズのGが970キロでWR-VのXは1210キロです。"}, {"t": 421.03333333333336, "x": "WR-Vのほうが240キロ重く、大人3人分ほどの重さの差です。"}, {"t": 427.03333333333336, "x": "燃費の試験の数字は、ライズのGが1リットルで21.8キロです。"}, {"t": 432.8, "x": "WR-VのXは16.4キロで、5.4キロの差があります。"}, {"t": 438.53333333333336, "x": "年に5000キロ走るとして、要るガソリンの量を出してみます。"}, {"t": 443.6333333333333, "x": "ライズは約229.4リットルで、WR-Vは約304.9リットルです。"}, {"t": 451.1666666666667, "x": "1年の差は約75.5リットルで、ここはライズがはっきり有利です。"}, {"t": 458.0, "x": "ガソリンを入れるタンクはライズが36リットルでWR-Vが40リットルです。"}, {"t": 464.8, "x": "どちらもふつうのレギュラーガソリンで走ります。"}, {"t": 468.2, "x": "タイヤは2台とも16インチですが、WR-VのXは鉄の車輪に覆いをかぶせた形です。"}, {"t": 475.8, "x": "試験の数字なので、冬の暖房や短い道のりでは下がると思ってください。"}, {"t": 483.3, "x": "ここは2台で、はっきり分かれるところです。"}, {"t": 486.76666666666665, "x": "WR-Vには、前の車との間を保って走る仕組みが全部の形に付いています。"}, {"t": 493.56666666666666, "x": "ホンダの説明では時速およそ30キロより上で働く仕組みです。"}, {"t": 498.73333333333335, "x": "車線の中を走るようハンドルを助ける働きも全部に付いています。"}, {"t": 503.8666666666667, "x": "こちらは時速およそ65キロより上で働きます。"}, {"t": 507.8666666666667, "x": "つまり高速道路で長く走る時に、足と腕の疲れを減らす装備です。"}, {"t": 513.3666666666667, "x": "ライズで前の車についていく仕組みが付くのはいちばん上のZだけです。"}, {"t": 518.7666666666667, "x": "今日くらべているライズのGにはこの仕組みが付きません。"}, {"t": 522.8333333333334, "x": "ガソリンのZは223万1900円で、Gより17万8200円高くなります。"}, {"t": 530.2666666666667, "x": "これはWR-VのXより8万2500円高い値段です。"}, {"t": 535.7, "x": "年に何度も高速道路で遠出するかたには、WR-Vのこの装備が効きます。"}, {"t": 541.8666666666667, "x": "反対に、近くの町だけを走るなら、なくても困る場面は少ないはずです。"}, {"t": 549.2333333333333, "x": "次は毎日の座り心地に関わる装備です。"}, {"t": 552.9, "x": "ライズには運転席と助手席を温める仕組みが全部の形に付いています。"}, {"t": 558.3, "x": "WR-Vの装備表には、席を温める仕組みが見当たりません。"}, {"t": 563.2666666666667, "x": "冬の朝に冷えた席に座ると、腰がつらいというお声はよく聞きます。"}, {"t": 568.8333333333334, "x": "ここはライズの良いところです。"}, {"t": 571.2, "x": "ハンドルの位置を変える調節は2台で中身が違います。"}, {"t": 575.6333333333333, "x": "ライズはハンドルの高さを上下に変えられます。"}, {"t": 579.0333333333333, "x": "WR-Vは上下に加えて、手前と奥にも動かせます。"}, {"t": 583.9333333333333, "x": "背もたれを起こして座りたいかたは、ハンドルを手前に寄せられると楽です。"}, {"t": 589.2666666666667, "x": "運転席の高さを変える仕組みはライズのGとWR-Vの全部にあります。"}, {"t": 595.4333333333333, "x": "止めておくブレーキは、ライズのGのガソリンでは手で引く形です。"}, {"t": 600.6333333333333, "x": "WR-Vの装備表にもスイッチでかける形の記載はありません。"}, {"t": 605.4666666666667, "x": "2台ともエアコンは温度を決めれば自分で調節する形です。"}, {"t": 610.6, "x": "ただしライズのXは、つまみを手で回して調節する形になります。"}, {"t": 617.3, "x": "今日の答えを分けるもう1つが雪道です。"}, {"t": 620.8666666666667, "x": "WR-Vには四輪駆動の形がありません。"}, {"t": 624.8666666666667, "x": "ホンダの表に載っているのは、前のタイヤを回す形だけです。"}, {"t": 629.5, "x": "ライズには、1リットルのターボを積んだ四輪駆動の形があります。"}, {"t": 634.7666666666667, "x": "4つのタイヤへの力の配り方は車が自分で切りかえます。"}, {"t": 639.6, "x": "滑りやすい道では、後ろのタイヤにも力を回してくれる仕組みです。"}, {"t": 644.8666666666667, "x": "ライズのXの四輪駆動は215万7100円です。"}, {"t": 649.7666666666667, "x": "前のタイヤを回すXより25万9600円上がる計算です。"}, {"t": 655.5, "x": "WR-VのXとの差はわずか7700円で、ほぼ同じ値段になります。"}, {"t": 662.0666666666667, "x": "Gの四輪駆動にすると231万3300円です。"}, {"t": 667.2666666666667, "x": "ターボの力は98馬力で、Xの四輪駆動の重さは1040キロです。"}, {"t": 673.4666666666667, "x": "四輪駆動のライズは燃費が1リットルで17.5キロに下がります。"}, {"t": 679.2, "x": "車の底と地面のすき間は、ライズが185ミリでWR-Vが195ミリです。"}, {"t": 686.6, "x": "すき間はWR-Vが1センチ高いのですが、雪道の強さは四輪駆動で決まります。"}, {"t": 693.2666666666667, "x": "毎年のように雪の朝を迎える町なら、ライズの四輪駆動が心強いはずです。"}, {"t": 701.1, "x": "続いて2台ともに付いている安全の装備です。"}, {"t": 704.6, "x": "前の車や人にぶつかりそうな時に、自分でブレーキをかける仕組みは両方にあります。"}, {"t": 710.8333333333334, "x": "止まっている時に、アクセルの踏み間違いで飛び出すのをおさえる働きも共通です。"}, {"t": 716.7666666666667, "x": "後ろへ下がる時の踏み間違いにも2台とも備えています。"}, {"t": 721.1, "x": "WR-Vには、アクセルを急に強く踏んだ時に加速をおさえる働きもあります。"}, {"t": 727.3666666666667, "x": "ただし工場を出た時は切ってあります。"}, {"t": 730.4, "x": "使うには、お店で専用の機械を使った設定が要ります。"}, {"t": 735.2, "x": "この設定には別に費用がかかるとホンダの表に書かれています。"}, {"t": 740.0666666666667, "x": "白い線をはみ出しそうな時に、知らせたり戻したりする働きも2台にあります。"}, {"t": 745.8666666666667, "x": "道路の標識を読み取って知らせる働きも、ライズのGとWR-Vにあります。"}, {"t": 752.2666666666667, "x": "歩く人にぶつかりそうな時にハンドルの操作を助ける働きはWR-Vにあります。"}, {"t": 758.5, "x": "坂で発進する時に車が下がりにくい仕組みも2台ともです。"}, {"t": 763.0666666666667, "x": "体を守る袋は、ハンドルと助手席、前の席の横、窓ぞいと同じ場所にあります。"}, {"t": 770.5666666666667, "x": "乗り降りで握る取っ手は、2台とも前と後ろの4つの席に付いています。"}, {"t": 776.1666666666666, "x": "WR-Vは後ろの席に物を置いたまま降りると知らせる働きも全部にあります。"}, {"t": 782.1666666666666, "x": "ライズのGには、斜め後ろの車を知らせる仕組みを6万6000円で足せます。"}, {"t": 788.6, "x": "WR-Vの表には、この仕組みは見当たりません。"}, {"t": 794.2333333333333, "x": "では今日のお話をまとめます。"}, {"t": 796.9, "x": "車庫やいつもの駐車場がせまいなら、選ぶのはライズです。"}, {"t": 801.4666666666667, "x": "理由の1つ目は、幅が9.5センチ細い五ナンバーの車だということです。"}, {"t": 807.3333333333334, "x": "2つ目は小回りが30センチ小さくて駐車で向きを変えやすいことです。"}, {"t": 813.1333333333333, "x": "3つ目は、WR-Vより9万5700円安く、燃費も5.4キロ良いことです。"}, {"t": 820.5666666666667, "x": "ライズのGに斜め後ろを知らせる仕組みを足しても、211万9700円です。"}, {"t": 827.3333333333334, "x": "席を温める仕組みも初めから付き、雪国なら四輪駆動も選べます。"}, {"t": 833.1, "x": "四輪駆動のXなら、WR-VのXとほぼ同じ値段で手に入ります。"}, {"t": 839.5666666666667, "x": "一方で、後ろの席に家族を乗せて遠くへ出かけるかたもいます。"}, {"t": 844.4333333333333, "x": "そういうかたには、WR-Vが合います。"}, {"t": 848.0666666666667, "x": "中が広く、荷物の場所は89リットル大きく、力は31馬力強いからです。"}, {"t": 855.5, "x": "前の車についていく仕組みも、いちばん手ごろな形から付いてきます。"}, {"t": 860.6666666666666, "x": "迷った時は、家の車庫の幅を測って、左右に何センチ残るか見てください。"}, {"t": 866.6, "x": "トヨタとホンダの表は、12月の初めに開いて1つずつ数字を写しました。"}, {"t": 872.4666666666667, "x": "どちらも手直しが入れば、値段や付く物が入れかわることがあります。"}, {"t": 877.6333333333333, "x": "注文を決める前に、お店で新しい日付の表と見積もりをそろえてください。"}, {"t": 883.2333333333333, "x": "今日のお話はここまでです。またお店の前でお待ちしています。"}], "w": 720, "h": 405, "n_cuts": 0, "noimage": true};
+const a=document.getElementById('a');
+const now=document.getElementById('now'), nl=document.getElementById('nextline');
+const pp=document.getElementById('pp'), sk=document.getElementById('sk');
+const tm=document.getElementById('tm'), bdg=document.getElementById('bdg');
+const SMOOTH=matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth';
+document.getElementById('ttl').innerHTML=D.name+
+  '<span class="meta">'+fmt(D.dur)+'　字幕'+D.subs.length+'　（音声＋字幕だけ）</span>';
+
+function fmt(s){s=Math.max(0,s|0);return (s/60|0)+':'+String(s%60).padStart(2,'0')}
+function subIdx(t){let lo=0,hi=D.subs.length-1,r=-1;
+  while(lo<=hi){const m=(lo+hi)>>1; if(D.subs[m].t<=t){r=m;lo=m+1}else hi=m-1} return r}
+
+let cur=-2;
+function paint(t){
+  const i=subIdx(t);
+  if(i!==cur){cur=i;
+    now.textContent = i<0 ? (D.subs.length?'（ここはまだ字幕がありません）'
+                                          :'（この回に字幕はありません）')
+                         : D.subs[i].x;
+    const n=D.subs[i+1]; nl.textContent = n ? '次　'+n.x : '';
+    bdg.textContent = D.subs.length ? '字幕 '+(i+1)+' / '+D.subs.length : '字幕なし';
+    mark('subs',i);
+  }
+  tm.textContent=fmt(t)+' / '+fmt(D.dur);
+  if(!sk.dragging) sk.value=Math.round(t/D.dur*1000);
+}
+function mark(pane,i){
+  const el=document.getElementById(pane);
+  if(el.dataset.on==i) return; el.dataset.on=i;
+  el.querySelectorAll('.on').forEach(x=>x.classList.remove('on'));
+  const t=el.children[i]; if(!t) return; t.classList.add('on');
+  if(!el.hidden){const r=t.offsetTop-el.clientHeight/2; el.scrollTo({top:r,behavior:SMOOTH})}
+}
+
+D.subs.forEach(s=>{const d=document.createElement('div');d.className='row';
+  d.innerHTML='<b></b><span></span>';
+  d.querySelector('b').textContent=fmt(s.t);
+  d.querySelector('span').textContent=s.x;
+  d.onclick=()=>go(s.t); document.getElementById('subs').appendChild(d)});
+const mk=document.getElementById('mk');
+D.subs.forEach(s=>{const i=document.createElement('i');
+  i.style.left=(s.t/D.dur*100)+'%'; mk.appendChild(i)});
+
+function go(t){a.currentTime=Math.min(Math.max(0,t)+0.01,Math.max(0.05,D.dur-0.05)); paint(a.currentTime)}
+pp.onclick=()=>a.paused?a.play():a.pause();
+const SPEEDS=[1,1.25,1.5,1.75,2,3,0.75],SPN=['等速','1.25倍','1.5倍','1.75倍','2倍','3倍','0.75倍'];
+let si=0; const sp=document.getElementById('sp');
+sp.onclick=()=>{si=(si+1)%SPEEDS.length; a.playbackRate=SPEEDS[si];
+  a.preservesPitch=a.mozPreservesPitch=a.webkitPreservesPitch=true; sp.textContent=SPN[si]};
+a.onplay=()=>pp.textContent='❚❚ 停止'; a.onpause=()=>pp.textContent='▶ 再生';
+a.ontimeupdate=()=>paint(a.currentTime);
+sk.oninput=()=>{sk.dragging=1; go(sk.value/1000*D.dur)};
+sk.onchange=()=>sk.dragging=0;
+document.getElementById('pv').onclick=()=>{const i=subIdx(a.currentTime);
+  go(i>0?D.subs[i-1].t:0)};
+document.getElementById('nx').onclick=()=>{const i=subIdx(a.currentTime);
+  if(i+1<D.subs.length) go(D.subs[i+1].t)};
+addEventListener('keydown',e=>{const k=e.key;
+  if(k===' '){e.preventDefault();pp.onclick()}
+  else if(k==='ArrowRight')go(a.currentTime+5); else if(k==='ArrowLeft')go(a.currentTime-5);
+  else if(k==='ArrowDown'){e.preventDefault();document.getElementById('nx').onclick()}
+  else if(k==='ArrowUp'){e.preventDefault();document.getElementById('pv').onclick()}
+  else if(k==='s'||k==='S')sp.onclick()});
+paint(0);
+</script>
