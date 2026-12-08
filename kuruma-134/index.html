@@ -1,0 +1,133 @@
+<title>ランドクルーザー250を勧めない理由</title>
+<style>
+:root{--bg:#f6f4f1;--panel:#fffefc;--ink:#1c1a19;--dim:#6e6862;--line:#e2ded7;--accent:#b8422f}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#17161a;--panel:#201e23;--ink:#ece8e4;--dim:#9b948d;--line:#33303a;--accent:#e0705a}}
+:root[data-theme="dark"]{--bg:#17161a;--panel:#201e23;--ink:#ece8e4;--dim:#9b948d;--line:#33303a;--accent:#e0705a}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);margin:0;-webkit-text-size-adjust:100%;
+  font:16px/1.7 -apple-system,BlinkMacSystemFont,"Hiragino Sans","Yu Gothic UI",sans-serif}
+.wrap{max-width:1000px;margin:0 auto;padding:16px}
+h1{font-size:17px;margin:4px 0 14px;font-weight:600;letter-spacing:.02em}
+.meta{color:var(--dim);font-size:13px;font-weight:400;margin-left:8px}
+.stage{background:var(--panel);border:1px solid var(--line);border-radius:12px;position:relative;
+  min-height:40vh;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:46px 20px 26px;box-shadow:0 2px 14px rgba(0,0,0,.10)}
+#now{margin:0;text-align:center;white-space:pre-wrap;word-break:break-word;font-weight:700;
+  font-size:clamp(23px,5.4vw,42px);line-height:1.5;letter-spacing:.01em}
+#nextline{margin:16px 0 0;text-align:center;white-space:pre-wrap;word-break:break-word;
+  color:var(--dim);font-size:clamp(13px,2.8vw,17px);line-height:1.6}
+.badge{position:absolute;left:12px;top:12px;background:rgba(127,127,127,.16);color:var(--dim);
+  font-size:12px;padding:3px 9px;border-radius:20px;line-height:1.6;letter-spacing:.04em}
+.bar{display:flex;align-items:center;gap:10px;margin:12px 0 6px;flex-wrap:wrap}
+button{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:8px;
+  padding:9px 14px;font-size:15px;cursor:pointer;font-family:inherit}
+button:active{transform:translateY(1px)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+button.play{background:var(--accent);color:#fff;border-color:transparent;min-width:80px;font-weight:600}
+.time{font-variant-numeric:tabular-nums;color:var(--dim);font-size:13px;margin-left:auto}
+input[type=range]{width:100%;accent-color:var(--accent)}
+.marks{position:relative;height:7px;margin:2px 0 14px}
+.marks i{position:absolute;top:0;width:1px;height:7px;background:var(--line)}
+.tabs{display:flex;gap:6px;margin:18px 0 10px;border-bottom:1px solid var(--line)}
+.tabs button{border:0;border-bottom:2px solid transparent;border-radius:0;background:none;
+  color:var(--ink);padding:7px 12px;font-weight:600}
+.list{max-height:46vh;overflow:auto;border:1px solid var(--line);border-radius:10px;background:var(--panel);
+  -webkit-overflow-scrolling:touch}
+.row{display:flex;gap:12px;padding:11px 14px;border-bottom:1px solid var(--line);cursor:pointer}
+.row:last-child{border-bottom:0}
+.row:hover{background:rgba(127,127,127,.07)}
+.row.on{background:rgba(184,66,47,.12)}
+.row b{color:var(--dim);font-variant-numeric:tabular-nums;font-weight:500;font-size:13px;
+  min-width:48px;flex:none;padding-top:2px}
+.row span{white-space:pre-wrap;flex:1;font-size:16px;line-height:1.65}
+.tip{color:var(--dim);font-size:12.5px;margin:10px 2px 0}
+@media(max-width:620px){.wrap{padding:10px}.time{font-size:12px}
+  .bar button{padding:9px 11px;font-size:14px}.stage{padding:42px 14px 22px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style>
+<div class="wrap">
+<h1 id="ttl"></h1>
+<div class="stage"><div class="badge" id="bdg"></div>
+  <p id="now"></p><p id="nextline"></p></div>
+<div class="bar">
+  <button class="play" id="pp">▶ 再生</button>
+  <button id="pv">◀ 前の字幕</button>
+  <button id="nx">次の字幕 ▶</button>
+  <button id="sp">等速</button>
+  <span class="time" id="tm">0:00 / 0:00</span>
+</div>
+<input type="range" id="sk" min="0" max="1000" value="0">
+<div class="marks" id="mk"></div>
+<div class="tabs"><button class="on">字幕</button></div>
+<div class="list" id="subs"></div>
+<p class="tip">スペース＝再生/停止　←→＝5秒送り　↑↓＝字幕送り。字幕をタップするとそこへ飛びます。</p>
+</div>
+<audio id="a" src="audio.mp3" preload="auto"></audio>
+<script>
+const D={"name": "ランドクルーザー250を勧めない理由", "file": "134_ランドクルーザー250を勧めない理由", "dur": 847.3333125, "segs": [], "subs": [{"t": 0.0, "x": "こんにちは、「となりの車屋さん」の店長です。"}, {"t": 3.033333333333333, "x": "今日の車はトヨタのランドクルーザー250です。"}, {"t": 7.166666666666667, "x": "70代でこの車を買うのは、店長は一度だけ待ってくださいとお伝えします。"}, {"t": 13.033333333333333, "x": "代わりに見てほしいのは、同じトヨタのヤリス クロスの四輪駆動です。"}, {"t": 18.966666666666665, "x": "ランドクルーザーといえば、山や砂の道を走り抜けてきた名前です。"}, {"t": 24.233333333333334, "x": "若いころからいつかはランクルと思ってきたかたも多いでしょう。"}, {"t": 28.333333333333332, "x": "四角くて頑丈な形は、お店の前に止まっているだけで目を引きます。"}, {"t": 33.766666666666666, "x": "ですから乗ってみたいというお気持ちは店長にもよく分かります。"}, {"t": 38.4, "x": "ただ数字を並べてみると、毎日の足には重たい所がいくつもあります。"}, {"t": 44.166666666666664, "x": "今日は幅、乗り降り、小回り、重さとガソリン、値段の順に見ます。"}, {"t": 50.5, "x": "数字はどれもトヨタの表と値段のページで確かめたものです。"}, {"t": 54.93333333333333, "x": "後半では、それでも乗りたいかたへの条件もお出しします。"}, {"t": 59.4, "x": "この車をけなすつもりはまったくありません。"}, {"t": 62.5, "x": "道具として本物だからこそ、暮らしに合うかを先に確かめたいのです。"}, {"t": 69.4, "x": "ランドクルーザー250は2024年4月18日に日本で売り出されました。"}, {"t": 75.63333333333334, "x": "トヨタは開発の合言葉として「原点回帰」を掲げています。"}, {"t": 80.26666666666667, "x": "豪華さよりも人の暮らしと実用を支える頑丈さに立ち返った車です。"}, {"t": 86.03333333333333, "x": "売り出した時は軽油で走るディーゼルの形もありました。"}, {"t": 90.23333333333333, "x": "いまトヨタの値段のページに載っているのは、1つの形だけです。"}, {"t": 95.06666666666666, "x": "2.7リットルのガソリンで走るVXで、7人乗りの四輪駆動です。"}, {"t": 100.63333333333334, "x": "値段はメーカー希望小売価格で、577万9400円です。"}, {"t": 106.3, "x": "売り出した時のこの形は545万円でした。"}, {"t": 110.9, "x": "ですから32万9400円上がったことになります。"}, {"t": 115.2, "x": "燃料はふつうのレギュラーガソリンです。"}, {"t": 118.3, "x": "エンジンの力は163馬力で、6速のオートマで走ります。"}, {"t": 123.5, "x": "4つのタイヤをいつも回す形で、悪い道で使う低いギアも持っています。"}, {"t": 129.43333333333334, "x": "座席は三列あり、三列目は床の下へしまえる作りです。"}, {"t": 134.33333333333334, "x": "後ろの扉はボタンで開け閉めでき、挟み込みを防ぐ働きも付きます。"}, {"t": 139.63333333333333, "x": "トヨタのページには、300やFJや70という仲間の名前も並んでいます。"}, {"t": 145.53333333333333, "x": "今日はこのVXで、数字を1つずつ見ていきます。"}, {"t": 151.33333333333334, "x": "1つ目は幅です。"}, {"t": 153.16666666666666, "x": "ランドクルーザー250の幅は1980ミリあります。"}, {"t": 158.43333333333334, "x": "2メートルまであと2センチという広さです。"}, {"t": 161.83333333333334, "x": "長さは4925ミリ、屋根までの高さは1925ミリです。"}, {"t": 168.63333333333333, "x": "ここでヤリス クロスのZアドベンチャーと並べてみます。"}, {"t": 173.16666666666666, "x": "ヤリス クロスのほうは長さ4200ミリ、幅1765ミリです。"}, {"t": 179.76666666666668, "x": "幅で215ミリ、長さで725ミリ、ランドクルーザーが大きくなります。"}, {"t": 186.33333333333334, "x": "幅の差だけで20センチを超えるわけです。"}, {"t": 189.83333333333334, "x": "数字だけでは分かりにくいので、毎日の場面に置きかえてみます。"}, {"t": 194.5, "x": "幅の広い車は、細い道でのすれ違いに気をつかいます。"}, {"t": 199.53333333333333, "x": "左へ寄せようとしても、左の前のタイヤがどこにあるかつかみにくいものです。"}, {"t": 205.36666666666667, "x": "電柱や塀のある道では、そのたびに肩に力が入ります。"}, {"t": 210.4, "x": "駐車場では、となりの車との間がそれだけせまくなります。"}, {"t": 215.56666666666666, "x": "ドアを大きく開けられないと、乗り降りもしにくくなります。"}, {"t": 219.8, "x": "ご自宅の車庫は、車を入れたあとにご自分が横を歩けるかまで測ってください。"}, {"t": 225.66666666666666, "x": "病院やお店の駐車場の入口に、幅や高さの札が出ていないかも見ておきましょう。"}, {"t": 231.86666666666667, "x": "ふだんの行き先に入らなければ、どんなに良い車でも出番が減ってしまいます。"}, {"t": 238.76666666666668, "x": "2つ目は乗り降りです。"}, {"t": 240.7, "x": "車の底と地面のすき間は215ミリあります。"}, {"t": 245.16666666666666, "x": "ヤリス クロスのZアドベンチャーは170ミリなので、45ミリ高い計算です。"}, {"t": 252.33333333333334, "x": "この高さは、岩やでこぼこの道を越えるための大事な数字です。"}, {"t": 257.26666666666665, "x": "ただ毎日の乗り降りでは、そのぶん足を高く上げることになります。"}, {"t": 262.46666666666664, "x": "トヨタはドアの下に、足をかける段を初めから付けています。"}, {"t": 267.1, "x": "前の席と二列目には、乗り降りのときに握る取っ手もあります。"}, {"t": 272.0, "x": "それでも段に足をかけて体を持ち上げる動きは毎回入ります。"}, {"t": 277.1333333333333, "x": "雨の日は段がぬれて、足もとが滑りやすくなります。"}, {"t": 281.56666666666666, "x": "段に足をかける時は、取っ手を先に握ってから体を寄せると楽です。"}, {"t": 287.1666666666667, "x": "三列目の席へは、二列目の席を前へたたんで奥へ入ります。"}, {"t": 292.6, "x": "70代のお友だちを三列目に乗せるのは、あまり現実的ではありません。"}, {"t": 298.0, "x": "中の天井までの高さは1190ミリです。"}, {"t": 302.03333333333336, "x": "じつはヤリス クロスの1205ミリのほうが15ミリ高いのです。"}, {"t": 307.3666666666667, "x": "外から見るほど、中の天井が高いわけではありません。"}, {"t": 312.2, "x": "お店では、ご夫婦それぞれが運転席と助手席から降りてみてください。"}, {"t": 317.5, "x": "買い物袋を両手に持ったつもりで乗ってみると、体の正直な声が聞こえます。"}, {"t": 324.76666666666665, "x": "3つ目は小回りです。"}, {"t": 326.8, "x": "ハンドルをいっぱいに切って回る円の半径は6.0メートルです。"}, {"t": 332.43333333333334, "x": "ヤリス クロスは5.3メートルなので、70センチの差があります。"}, {"t": 338.1666666666667, "x": "細い道の角を曲がるときにこの差がはっきり表れます。"}, {"t": 342.96666666666664, "x": "一度で曲がれず、前へ後ろへと切り返す場面が増えます。"}, {"t": 347.7, "x": "Uターンの多い道では切り返しの回数がそのまま疲れになります。"}, {"t": 353.1, "x": "長さが4925ミリありますから、後ろの端もそれだけ遠くなります。"}, {"t": 359.3666666666667, "x": "ここで助かるのが、車のまわりを上から見たように映す画面です。"}, {"t": 364.43333333333334, "x": "ランドクルーザー250のVXにはこれが初めから付いています。"}, {"t": 369.9, "x": "車の下を透かして見るような映しかたもできる装置です。"}, {"t": 373.93333333333334, "x": "止まっている物にぶつかりそうな時は、ブレーキで助けてくれます。"}, {"t": 378.56666666666666, "x": "後ろから近づく車や、後ろを歩く人に気づいて止まる働きもあります。"}, {"t": 384.1333333333333, "x": "それでも画面とまわりを交互に見る忙しさは消えません。"}, {"t": 388.5, "x": "小さめの車から乗りかえるかたほど、この70センチはこたえます。"}, {"t": 393.43333333333334, "x": "いつものスーパーで、一度で枠に入れられるかを試してみてください。"}, {"t": 399.8333333333333, "x": "4つ目は重さとガソリンです。"}, {"t": 402.6666666666667, "x": "ランドクルーザー250のVXの重さは2240キロあります。"}, {"t": 408.53333333333336, "x": "ヤリス クロスのZアドベンチャーの四輪駆動は1280キロです。"}, {"t": 414.7, "x": "差は960キロで、ほぼ1トンの違いになります。"}, {"t": 419.26666666666665, "x": "960キロといえば大人の男の人が十数人乗ったくらいの重さです。"}, {"t": 425.1333333333333, "x": "重い車ほど、止まるまでに長い道のりが要ります。"}, {"t": 429.43333333333334, "x": "下り坂や雨の日は、ブレーキを早めに踏む心がけが大事です。"}, {"t": 434.4, "x": "燃費は国の決めた試験の数字で、1リットルあたり7.5キロです。"}, {"t": 440.3666666666667, "x": "町の中を走るときの数字だけを見ると、5.7キロまで下がります。"}, {"t": 445.8333333333333, "x": "ヤリス クロスのZアドベンチャーの四輪駆動は26.0キロ走ります。"}, {"t": 451.73333333333335, "x": "年に5000キロ走るとして、使うガソリンを計算してみました。"}, {"t": 456.6666666666667, "x": "ランドクルーザーはおよそ667リットル、ヤリス クロスはおよそ192リットルです。"}, {"t": 463.6, "x": "1年でおよそ474リットルの差になります。"}, {"t": 467.56666666666666, "x": "ガソリンのタンクは80リットル入ります。"}, {"t": 471.06666666666666, "x": "空に近い所から満タンにすると、一度にそれだけの量が入ります。"}, {"t": 476.46666666666664, "x": "給油のたびに払うお金も、それに見合った額になります。"}, {"t": 481.1, "x": "燃料がレギュラーで済むのは、ありがたい点です。"}, {"t": 484.93333333333334, "x": "試験の数字ですから、冬の暖房や短い道のりではさらに下がります。"}, {"t": 492.06666666666666, "x": "5つ目は値段です。"}, {"t": 493.96666666666664, "x": "値段はVXが577万9400円です。"}, {"t": 498.5, "x": "ヤリス クロスのZアドベンチャーの四輪駆動は335万5000円です。"}, {"t": 505.26666666666665, "x": "差は242万4400円あります。"}, {"t": 509.1333333333333, "x": "車を登録するお金や保険は、これとは別にかかります。"}, {"t": 513.8666666666667, "x": "ただこの値段には頼もしい装備がたくさん入っています。"}, {"t": 517.8333333333334, "x": "公平のためにここで良いところをお話しします。"}, {"t": 521.2666666666667, "x": "ぶつかりそうな時に止めようとするブレーキは、歩く人や自転車も見つけます。"}, {"t": 526.8333333333334, "x": "ぶつかりそうな時にハンドルの操作を助ける働きも付いています。"}, {"t": 531.5666666666667, "x": "運転する人の具合が急に悪くなった時、車を止めようとする仕組みもあります。"}, {"t": 537.4333333333333, "x": "運転する人の顔のようすを見守るカメラも付いています。"}, {"t": 541.8, "x": "道の白い線からはみ出しそうな時にハンドルを支える働きもあります。"}, {"t": 546.9333333333333, "x": "高速道路で前の車との間をたもって走る仕組みも付きます。"}, {"t": 551.6333333333333, "x": "斜め後ろの車を知らせる仕組みも初めから付きます。"}, {"t": 555.6666666666666, "x": "ドアを開ける前に、後ろから来る車を知らせる働きもあります。"}, {"t": 560.6, "x": "前と後ろを映すドライブレコーダーまで値段に入っています。"}, {"t": 565.0666666666667, "x": "体を守る袋は、前の席の正面と横、ひざの前、三列目までの窓ぞいにあります。"}, {"t": 572.4333333333333, "x": "ハンドルを温める仕組みと、前の2つの席を温めて風を通す仕組みも付きます。"}, {"t": 578.8, "x": "ハンドルは上下と前後に動き、運転席は電気で高さまで合わせられます。"}, {"t": 584.4, "x": "一方で、アクセルを強く踏みこみすぎた時に加速をおさえる装置は別です。"}, {"t": 590.0, "x": "トヨタの呼び名はプラスサポートで、販売店で付ける品になっています。"}, {"t": 596.8, "x": "それでもやはりランドクルーザーに、というかたもいらっしゃるでしょう。"}, {"t": 601.2333333333333, "x": "次の5つがそろうなら、店長はもうお止めしません。"}, {"t": 605.3666666666667, "x": "1つ目は、いま幅の広い大きな車に乗り慣れていることです。"}, {"t": 610.1666666666666, "x": "2つ目は、ご自宅の車庫と、よく行く駐車場に無理なく入ることです。"}, {"t": 615.6333333333333, "x": "3つ目は、雪の山道や川原の道など、四輪駆動の力を本当に使う暮らしであることです。"}, {"t": 623.9666666666667, "x": "4つ目は、ドアの下の段を使った乗り降りが、お店で何度試しても苦にならないことです。"}, {"t": 631.1, "x": "5つ目は、加速をおさえるプラスサポートを、販売店で付けることです。"}, {"t": 636.7666666666667, "x": "試乗では、お店のまわりだけでなく、ご自宅の前の道まで走らせてもらいましょう。"}, {"t": 642.8333333333334, "x": "家の前で向きを変えるところまで試すと、答えがはっきりします。"}, {"t": 647.5666666666667, "x": "条件を1つずつ紙に書いて、ご家族と一緒に丸を付けてみてください。"}, {"t": 653.0333333333333, "x": "ふだんの道が広い雪の町なら、この車は頼もしい相棒になります。"}, {"t": 659.9666666666667, "x": "1つでも欠けるかたには、ヤリス クロスのZアドベンチャーを見てほしいのです。"}, {"t": 666.6, "x": "専用の前の顔つきと、屋根に荷物用の棒が付いた形です。"}, {"t": 672.0, "x": "四輪駆動は、後ろのタイヤを電気のモーターで回すE-Fourです。"}, {"t": 677.2666666666667, "x": "長さは4200ミリ、幅は1765ミリで、小回りの半径は5.3メートルです。"}, {"t": 684.6666666666666, "x": "ランドクルーザーより725ミリ短いので、車庫の奥にもゆとりが残ります。"}, {"t": 690.5666666666667, "x": "車の底と地面のすき間は170ミリあり、雪の朝の道でも安心できる高さです。"}, {"t": 697.9, "x": "重さは1280キロで、燃費は1リットルあたり26.0キロです。"}, {"t": 704.3, "x": "燃料のタンクは36リットルで、レギュラーガソリンを入れます。"}, {"t": 708.8333333333334, "x": "斜め後ろの車を知らせる仕組みは、この形なら初めから付いています。"}, {"t": 714.5666666666667, "x": "ドアを開ける前に後ろから来る車を知らせる働きも一緒に付きます。"}, {"t": 719.9333333333333, "x": "車のまわりを上から見たように映す画面も、初めから付いています。"}, {"t": 725.2, "x": "運転する人の具合が急に悪くなった時に車を止めようとする仕組みもあります。"}, {"t": 730.8666666666667, "x": "止めておくブレーキはスイッチ式で、信号待ちで足を離しても止まったままにできます。"}, {"t": 737.5666666666667, "x": "ハンドルを温める仕組みと、前の2つの席を温める仕組みも付いています。"}, {"t": 743.5333333333333, "x": "運転席は電気で、前と後ろ、高さを合わせられます。"}, {"t": 748.2, "x": "ここでも加速をおさえるプラスサポートは販売店で付ける品です。"}, {"t": 752.7333333333333, "x": "乗れるのは5人で、三列目の席はありません。"}, {"t": 756.5, "x": "お孫さんを大勢乗せる日には、もう一台に頼ることになります。"}, {"t": 761.5, "x": "それでも値段は242万4400円下がり、ガソリンも1年でおよそ474リットル減ります。"}, {"t": 771.3333333333334, "x": "今日のお話をまとめます。"}, {"t": 773.5333333333333, "x": "ランドクルーザー250は、幅1980ミリ、長さ4925ミリの頑丈な四輪駆動です。"}, {"t": 782.3666666666667, "x": "回る円の半径は6.0メートルで、ヤリス クロスより70センチ大きくなります。"}, {"t": 790.0333333333333, "x": "重さは2240キロ、燃費は1リットルあたり7.5キロです。"}, {"t": 795.9, "x": "いま値段のページに載っているVXは、577万9400円です。"}, {"t": 802.2, "x": "安全の装備は初めから多くそろっています。"}, {"t": 805.5333333333333, "x": "それでも70代の毎日の足としては、店長は一度だけ待ってくださいとお伝えします。"}, {"t": 812.1, "x": "5つの条件がそろうなら、プラスサポートを付けて乗ってください。"}, {"t": 816.6, "x": "欠けるなら、ヤリス クロスのZアドベンチャーの四輪駆動を見比べましょう。"}, {"t": 822.7666666666667, "x": "若いころに乗ったランクルの話があれば、コメントで教えてください。"}, {"t": 827.4666666666667, "x": "数字は12月の初めに、トヨタが出している表と値段のページで見ました。"}, {"t": 832.5, "x": "改良が入ると、値段や装備が変わることもあります。"}, {"t": 836.6, "x": "買う前にお店で、その時のいちばん新しい表をもらってください。"}, {"t": 841.5333333333333, "x": "今日のお話はここまでです。またお店の前でお待ちしています。"}], "w": 720, "h": 405, "n_cuts": 0, "noimage": true};
+const a=document.getElementById('a');
+const now=document.getElementById('now'), nl=document.getElementById('nextline');
+const pp=document.getElementById('pp'), sk=document.getElementById('sk');
+const tm=document.getElementById('tm'), bdg=document.getElementById('bdg');
+const SMOOTH=matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth';
+document.getElementById('ttl').innerHTML=D.name+
+  '<span class="meta">'+fmt(D.dur)+'　字幕'+D.subs.length+'　（音声＋字幕だけ）</span>';
+
+function fmt(s){s=Math.max(0,s|0);return (s/60|0)+':'+String(s%60).padStart(2,'0')}
+function subIdx(t){let lo=0,hi=D.subs.length-1,r=-1;
+  while(lo<=hi){const m=(lo+hi)>>1; if(D.subs[m].t<=t){r=m;lo=m+1}else hi=m-1} return r}
+
+let cur=-2;
+function paint(t){
+  const i=subIdx(t);
+  if(i!==cur){cur=i;
+    now.textContent = i<0 ? (D.subs.length?'（ここはまだ字幕がありません）'
+                                          :'（この回に字幕はありません）')
+                         : D.subs[i].x;
+    const n=D.subs[i+1]; nl.textContent = n ? '次　'+n.x : '';
+    bdg.textContent = D.subs.length ? '字幕 '+(i+1)+' / '+D.subs.length : '字幕なし';
+    mark('subs',i);
+  }
+  tm.textContent=fmt(t)+' / '+fmt(D.dur);
+  if(!sk.dragging) sk.value=Math.round(t/D.dur*1000);
+}
+function mark(pane,i){
+  const el=document.getElementById(pane);
+  if(el.dataset.on==i) return; el.dataset.on=i;
+  el.querySelectorAll('.on').forEach(x=>x.classList.remove('on'));
+  const t=el.children[i]; if(!t) return; t.classList.add('on');
+  if(!el.hidden){const r=t.offsetTop-el.clientHeight/2; el.scrollTo({top:r,behavior:SMOOTH})}
+}
+
+D.subs.forEach(s=>{const d=document.createElement('div');d.className='row';
+  d.innerHTML='<b></b><span></span>';
+  d.querySelector('b').textContent=fmt(s.t);
+  d.querySelector('span').textContent=s.x;
+  d.onclick=()=>go(s.t); document.getElementById('subs').appendChild(d)});
+const mk=document.getElementById('mk');
+D.subs.forEach(s=>{const i=document.createElement('i');
+  i.style.left=(s.t/D.dur*100)+'%'; mk.appendChild(i)});
+
+function go(t){a.currentTime=Math.min(Math.max(0,t)+0.01,Math.max(0.05,D.dur-0.05)); paint(a.currentTime)}
+pp.onclick=()=>a.paused?a.play():a.pause();
+const SPEEDS=[1,1.25,1.5,1.75,2,3,0.75],SPN=['等速','1.25倍','1.5倍','1.75倍','2倍','3倍','0.75倍'];
+let si=0; const sp=document.getElementById('sp');
+sp.onclick=()=>{si=(si+1)%SPEEDS.length; a.playbackRate=SPEEDS[si];
+  a.preservesPitch=a.mozPreservesPitch=a.webkitPreservesPitch=true; sp.textContent=SPN[si]};
+a.onplay=()=>pp.textContent='❚❚ 停止'; a.onpause=()=>pp.textContent='▶ 再生';
+a.ontimeupdate=()=>paint(a.currentTime);
+sk.oninput=()=>{sk.dragging=1; go(sk.value/1000*D.dur)};
+sk.onchange=()=>sk.dragging=0;
+document.getElementById('pv').onclick=()=>{const i=subIdx(a.currentTime);
+  go(i>0?D.subs[i-1].t:0)};
+document.getElementById('nx').onclick=()=>{const i=subIdx(a.currentTime);
+  if(i+1<D.subs.length) go(D.subs[i+1].t)};
+addEventListener('keydown',e=>{const k=e.key;
+  if(k===' '){e.preventDefault();pp.onclick()}
+  else if(k==='ArrowRight')go(a.currentTime+5); else if(k==='ArrowLeft')go(a.currentTime-5);
+  else if(k==='ArrowDown'){e.preventDefault();document.getElementById('nx').onclick()}
+  else if(k==='ArrowUp'){e.preventDefault();document.getElementById('pv').onclick()}
+  else if(k==='s'||k==='S')sp.onclick()});
+paint(0);
+</script>
