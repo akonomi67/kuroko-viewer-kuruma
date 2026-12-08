@@ -1,0 +1,133 @@
+<title>プリウスとアクアどっち</title>
+<style>
+:root{--bg:#f6f4f1;--panel:#fffefc;--ink:#1c1a19;--dim:#6e6862;--line:#e2ded7;--accent:#b8422f}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#17161a;--panel:#201e23;--ink:#ece8e4;--dim:#9b948d;--line:#33303a;--accent:#e0705a}}
+:root[data-theme="dark"]{--bg:#17161a;--panel:#201e23;--ink:#ece8e4;--dim:#9b948d;--line:#33303a;--accent:#e0705a}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);margin:0;-webkit-text-size-adjust:100%;
+  font:16px/1.7 -apple-system,BlinkMacSystemFont,"Hiragino Sans","Yu Gothic UI",sans-serif}
+.wrap{max-width:1000px;margin:0 auto;padding:16px}
+h1{font-size:17px;margin:4px 0 14px;font-weight:600;letter-spacing:.02em}
+.meta{color:var(--dim);font-size:13px;font-weight:400;margin-left:8px}
+.stage{background:var(--panel);border:1px solid var(--line);border-radius:12px;position:relative;
+  min-height:40vh;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:46px 20px 26px;box-shadow:0 2px 14px rgba(0,0,0,.10)}
+#now{margin:0;text-align:center;white-space:pre-wrap;word-break:break-word;font-weight:700;
+  font-size:clamp(23px,5.4vw,42px);line-height:1.5;letter-spacing:.01em}
+#nextline{margin:16px 0 0;text-align:center;white-space:pre-wrap;word-break:break-word;
+  color:var(--dim);font-size:clamp(13px,2.8vw,17px);line-height:1.6}
+.badge{position:absolute;left:12px;top:12px;background:rgba(127,127,127,.16);color:var(--dim);
+  font-size:12px;padding:3px 9px;border-radius:20px;line-height:1.6;letter-spacing:.04em}
+.bar{display:flex;align-items:center;gap:10px;margin:12px 0 6px;flex-wrap:wrap}
+button{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:8px;
+  padding:9px 14px;font-size:15px;cursor:pointer;font-family:inherit}
+button:active{transform:translateY(1px)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+button.play{background:var(--accent);color:#fff;border-color:transparent;min-width:80px;font-weight:600}
+.time{font-variant-numeric:tabular-nums;color:var(--dim);font-size:13px;margin-left:auto}
+input[type=range]{width:100%;accent-color:var(--accent)}
+.marks{position:relative;height:7px;margin:2px 0 14px}
+.marks i{position:absolute;top:0;width:1px;height:7px;background:var(--line)}
+.tabs{display:flex;gap:6px;margin:18px 0 10px;border-bottom:1px solid var(--line)}
+.tabs button{border:0;border-bottom:2px solid transparent;border-radius:0;background:none;
+  color:var(--ink);padding:7px 12px;font-weight:600}
+.list{max-height:46vh;overflow:auto;border:1px solid var(--line);border-radius:10px;background:var(--panel);
+  -webkit-overflow-scrolling:touch}
+.row{display:flex;gap:12px;padding:11px 14px;border-bottom:1px solid var(--line);cursor:pointer}
+.row:last-child{border-bottom:0}
+.row:hover{background:rgba(127,127,127,.07)}
+.row.on{background:rgba(184,66,47,.12)}
+.row b{color:var(--dim);font-variant-numeric:tabular-nums;font-weight:500;font-size:13px;
+  min-width:48px;flex:none;padding-top:2px}
+.row span{white-space:pre-wrap;flex:1;font-size:16px;line-height:1.65}
+.tip{color:var(--dim);font-size:12.5px;margin:10px 2px 0}
+@media(max-width:620px){.wrap{padding:10px}.time{font-size:12px}
+  .bar button{padding:9px 11px;font-size:14px}.stage{padding:42px 14px 22px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style>
+<div class="wrap">
+<h1 id="ttl"></h1>
+<div class="stage"><div class="badge" id="bdg"></div>
+  <p id="now"></p><p id="nextline"></p></div>
+<div class="bar">
+  <button class="play" id="pp">▶ 再生</button>
+  <button id="pv">◀ 前の字幕</button>
+  <button id="nx">次の字幕 ▶</button>
+  <button id="sp">等速</button>
+  <span class="time" id="tm">0:00 / 0:00</span>
+</div>
+<input type="range" id="sk" min="0" max="1000" value="0">
+<div class="marks" id="mk"></div>
+<div class="tabs"><button class="on">字幕</button></div>
+<div class="list" id="subs"></div>
+<p class="tip">スペース＝再生/停止　←→＝5秒送り　↑↓＝字幕送り。字幕をタップするとそこへ飛びます。</p>
+</div>
+<audio id="a" src="audio.mp3" preload="auto"></audio>
+<script>
+const D={"name": "プリウスとアクアどっち", "file": "136_プリウスとアクアどっち", "dur": 863.7, "segs": [], "subs": [{"t": 0.0, "x": "こんにちは、「となりの車屋さん」の店長です。"}, {"t": 2.933333333333333, "x": "今日はトヨタのプリウスと、同じトヨタのアクアをくらべます。"}, {"t": 7.4, "x": "先に答えを言うと、町の中で毎日乗る70代のかたにはアクアです。"}, {"t": 13.266666666666667, "x": "高速道路で遠くへよく出かけるかたにはプリウスを勧めます。"}, {"t": 18.033333333333335, "x": "2台とも、エンジンとモーターの両方で走るトヨタのハイブリッドです。"}, {"t": 23.233333333333334, "x": "ガソリンはどちらもレギュラーで、家で充電する手間もありません。"}, {"t": 28.766666666666666, "x": "それでも大きさと値段は、思っているよりずっと離れています。"}, {"t": 33.6, "x": "長さは52センチ違い、値段は46万円あまり違います。"}, {"t": 39.6, "x": "同じ会社のハイブリッドで、ここまで違う2台はなかなかありません。"}, {"t": 44.5, "x": "プリウスはこの7月1日に改良が入り、アクアは7月6日に改良が入りました。"}, {"t": 50.666666666666664, "x": "今日の数字は、改良のあとのトヨタの表で確かめたものです。"}, {"t": 55.46666666666667, "x": "値段と大きさ、走りと燃費、装備の順に見ていきましょう。"}, {"t": 61.6, "x": "はじめに今日くらべる形を決めておきます。"}, {"t": 64.9, "x": "アクアは、いちばん上の形のZで前のタイヤを回す形です。"}, {"t": 70.36666666666666, "x": "値段は285万7800円で、メーカー希望小売価格の消費税込みです。"}, {"t": 76.86666666666666, "x": "アクアにはZの下にGとXがあり、Gは268万7300円です。"}, {"t": 83.66666666666667, "x": "いちばん手ごろなXは249万7000円です。"}, {"t": 88.3, "x": "プリウスは、2.0リットルのハイブリッドのGにします。"}, {"t": 92.9, "x": "こちらも前のタイヤを回す形で、332万4200円です。"}, {"t": 98.7, "x": "プリウスのハイブリッドの上の形のZは399万8500円になります。"}, {"t": 105.16666666666667, "x": "2台の差は46万6400円で、プリウスのほうが高くなります。"}, {"t": 110.83333333333333, "x": "アクアのいちばん上の形と、プリウスの真ん中の形でもこれだけの差です。"}, {"t": 116.66666666666667, "x": "雪の多い所向けの四輪駆動どうしでもくらべてみます。"}, {"t": 120.96666666666667, "x": "アクアのZは307万2300円で、プリウスのGは357万7200円です。"}, {"t": 129.6, "x": "こちらの差は50万4900円まで広がります。"}, {"t": 133.66666666666666, "x": "じつはプリウスには1.8リットルのXという形もあります。"}, {"t": 138.7, "x": "値段は279万6200円で、アクアのZより6万1600円安い形です。"}, {"t": 146.0, "x": "トヨタはXを、仕事に要る物をそろえた形と紹介しています。"}, {"t": 151.1, "x": "ただし12月の初めに見た表には、Xの装備の欄がありませんでした。"}, {"t": 156.96666666666667, "x": "Xを考えるかたは、お店で装備の表をもらって確かめてください。"}, {"t": 162.13333333333333, "x": "今日は表で中身を確かめられたZとGで話を進めます。"}, {"t": 168.43333333333334, "x": "次は外から見た車の大きさです。"}, {"t": 171.36666666666667, "x": "長さはアクアが4080ミリで、プリウスは4600ミリです。"}, {"t": 176.93333333333334, "x": "プリウスのほうが52センチ長い計算になります。"}, {"t": 180.7, "x": "52センチは、大人の腕一本ぶんほどの長さです。"}, {"t": 185.13333333333333, "x": "幅はアクアが1695ミリで、プリウスは1780ミリです。"}, {"t": 191.26666666666668, "x": "こちらはプリウスが8.5センチ広くなっています。"}, {"t": 195.16666666666666, "x": "アクアの幅は、5ナンバーと呼ばれる小型車の決まりの1700ミリに収まります。"}, {"t": 201.4, "x": "プリウスは幅がそれを超えるので、3ナンバーの車になります。"}, {"t": 206.2, "x": "古い家の車庫や細い道では、この8.5センチが効いてきます。"}, {"t": 211.5, "x": "前と後ろのタイヤの間はアクアが2600ミリです。"}, {"t": 216.4, "x": "プリウスは2750ミリで、15センチ長くとってあります。"}, {"t": 221.46666666666667, "x": "タイヤの間が長いと、高速道路でまっすぐ走る時の落ち着きにつながります。"}, {"t": 227.16666666666666, "x": "その分だけ曲がり角では大回りになりやすくなります。"}, {"t": 230.93333333333334, "x": "車庫の奥行きと幅に余裕がない家なら、先に巻き尺で測ってみてください。"}, {"t": 238.36666666666667, "x": "大きさで負けるアクアにも、勝っている所があります。"}, {"t": 242.46666666666667, "x": "それが屋根の高さです。"}, {"t": 244.56666666666666, "x": "アクアは1485ミリで、プリウスは1430ミリです。"}, {"t": 250.3, "x": "小さいアクアのほうが、5.5センチ高い屋根を持っています。"}, {"t": 254.73333333333332, "x": "車の中の天井までの高さもくらべてみました。"}, {"t": 258.3666666666667, "x": "アクアは1190ミリで、プリウスは1130ミリです。"}, {"t": 263.5, "x": "中ではアクアが6センチ高い計算です。"}, {"t": 266.76666666666665, "x": "プリウスは屋根が低く後ろへなだらかに下がる形なので、ここで差がつきます。"}, {"t": 272.3666666666667, "x": "乗り降りの時に、頭を下げる深さが変わってくるはずです。"}, {"t": 276.8333333333333, "x": "一方で中の長さは、アクアが1830ミリでプリウスが1840ミリです。"}, {"t": 283.6, "x": "差は1センチなので、ここは引き分けと言えます。"}, {"t": 287.53333333333336, "x": "中の横幅は、アクアが1425ミリでプリウスが1500ミリです。"}, {"t": 294.1, "x": "プリウスが7.5センチ広く、後ろに3人並ぶ時に差が出ます。"}, {"t": 299.6666666666667, "x": "地面と車の底のすき間は、アクアが140ミリでプリウスは150ミリです。"}, {"t": 305.76666666666665, "x": "屋根は低いのに、底はプリウスのほうが1センチ高くとってあります。"}, {"t": 310.8, "x": "アクアの四輪駆動は、底のすき間が155ミリまで上がります。"}, {"t": 315.8666666666667, "x": "屋根の高さも四輪駆動では1505ミリになります。"}, {"t": 322.1333333333333, "x": "次はハンドルをいっぱいに切って回った時の円の大きさです。"}, {"t": 326.46666666666664, "x": "アクアのZは5.2メートルで、プリウスのGは5.4メートルです。"}, {"t": 332.0, "x": "半径で20センチ、アクアのほうが小さく回れます。"}, {"t": 336.8, "x": "スーパーの駐車場で1回の切り返しが減るかどうかの差です。"}, {"t": 341.93333333333334, "x": "プリウスのGは、19インチの大きなタイヤを履いています。"}, {"t": 346.4, "x": "アクアのZは15インチなので、タイヤの大きさがかなり違います。"}, {"t": 351.43333333333334, "x": "プリウスのGは、17インチの鉄のホイールにも替えられます。"}, {"t": 356.2, "x": "そうすると円は5.3メートルになりますが、アクアには届きません。"}, {"t": 361.1333333333333, "x": "アクアのZも、16インチを選ぶと5.3メートルになります。"}, {"t": 366.4, "x": "小回りを大事にするなら、アクアは15インチのままで乗るのがいちばんです。"}, {"t": 373.5, "x": "ここからは走った時の違いです。"}, {"t": 376.43333333333334, "x": "車の重さは、アクアのZが1150キロです。"}, {"t": 381.0, "x": "プリウスのGは1400キロで、250キロ重く作られています。"}, {"t": 386.56666666666666, "x": "250キロは、大人の男のかたが4人乗ったくらいの重さです。"}, {"t": 391.96666666666664, "x": "四輪駆動では、アクアのZが1240キロで、プリウスのGは1460キロです。"}, {"t": 399.46666666666664, "x": "エンジンの大きさは、アクアが1.5リットルでプリウスが2.0リットルです。"}, {"t": 405.1, "x": "エンジンの力はアクアが91馬力でプリウスは155馬力です。"}, {"t": 411.06666666666666, "x": "車を押すモーターの力もアクアが80馬力でプリウスは113馬力です。"}, {"t": 417.43333333333334, "x": "重いぶんだけ、プリウスにははっきり大きな力が積まれています。"}, {"t": 422.1, "x": "高速道路の合流や長い上り坂では、プリウスのゆとりが感じられるでしょう。"}, {"t": 428.06666666666666, "x": "町の中の信号から信号までなら、アクアの力でも困ることは少ないはずです。"}, {"t": 435.56666666666666, "x": "次は燃費です。"}, {"t": 437.1666666666667, "x": "国の決まった測りかたで、アクアのZは1リットルあたり33.6キロ走ります。"}, {"t": 444.06666666666666, "x": "プリウスのGは28.4キロなので、5.2キロの差でアクアが上です。"}, {"t": 449.96666666666664, "x": "この燃費は、町の中と郊外と高速道路の3つの走りかたをまぜた数字です。"}, {"t": 456.73333333333335, "x": "信号の多い町の中だけの数字では、アクアが33.1キロでプリウスは25.6キロです。"}, {"t": 464.76666666666665, "x": "差は7.5キロに広がります。"}, {"t": 467.76666666666665, "x": "高速道路だけの数字ではアクアが32.5キロでプリウスは28.4キロです。"}, {"t": 474.9, "x": "こちらの差は4.1キロに縮まります。"}, {"t": 478.23333333333335, "x": "町の中を走ることが多いほど、アクアの燃費の良さが効いてくるわけです。"}, {"t": 483.6666666666667, "x": "月に500キロで年に6000キロ走るとして、要るガソリンを出してみます。"}, {"t": 489.06666666666666, "x": "アクアは約178.6リットルで、プリウスは約211.3リットルです。"}, {"t": 495.7, "x": "1年の差は約32.7リットルになります。"}, {"t": 499.6333333333333, "x": "四輪駆動の燃費は、アクアが30.0キロで、プリウスは26.8キロです。"}, {"t": 506.6333333333333, "x": "ただしガソリンを入れるタンクは、プリウスのほうが大きく作られています。"}, {"t": 511.7, "x": "アクアは36リットルで、プリウスは43リットルです。"}, {"t": 516.2666666666667, "x": "タンクの量に燃費をかけると、満タンで走れる計算の距離が出ます。"}, {"t": 521.5333333333333, "x": "アクアは約1210キロで、プリウスは約1221キロです。"}, {"t": 527.7333333333333, "x": "ガソリンスタンドへ行く回数は、2台でほとんど変わらない計算です。"}, {"t": 533.1, "x": "試験の数字なので、冬の暖房や短い道のりでは下がると思ってください。"}, {"t": 540.3666666666667, "x": "ここからは装備の違いです。"}, {"t": 542.7, "x": "まず、前と後ろを録画するドライブレコーダーです。"}, {"t": 546.6666666666666, "x": "アクアは全部の形に初めから付いています。"}, {"t": 550.2, "x": "プリウスのGには、初めからは付いていません。"}, {"t": 553.8666666666667, "x": "万一の時の記録を初めから残せるのは、アクアのうれしい所です。"}, {"t": 559.3666666666667, "x": "ぶつけられた時だけでなく、あおられた時の記録にもなります。"}, {"t": 563.8666666666667, "x": "次は車を真上から見たように映すカメラです。"}, {"t": 567.3666666666667, "x": "アクアのZには、車の下の地面まで透かして映す働き付きで付いています。"}, {"t": 573.2333333333333, "x": "プリウスのGでは6万500円を足して付ける装備になります。"}, {"t": 577.6666666666666, "x": "もう1つは、ボタンを押すと車庫入れを助けてくれる仕組みです。"}, {"t": 582.1333333333333, "x": "アクアのZなら8万1400円を足すと付けられます。"}, {"t": 586.7666666666667, "x": "プリウスのGの表では、この欄は空いていて選べません。"}, {"t": 591.2333333333333, "x": "狭い車庫に毎日入れるかたには、アクアのZが心強いはずです。"}, {"t": 598.3, "x": "今度はプリウスの側の強みです。"}, {"t": 601.1, "x": "冬にうれしい前の席のシートヒーターは、プリウスのGに初めから付きます。"}, {"t": 606.5333333333333, "x": "アクアのZでは6万2700円の追加の組み合わせで付けます。"}, {"t": 611.8666666666667, "x": "この組み合わせには、ハンドルを温める仕組みも入っています。"}, {"t": 616.2666666666667, "x": "運転席を電気で動かして合わせる座席も一緒に付いてきます。"}, {"t": 621.3, "x": "プリウスのGには、ハンドルを温める仕組みは付きません。"}, {"t": 625.8, "x": "乗り降りで握る天井の取っ手もくらべてみました。"}, {"t": 629.4, "x": "プリウスは前に2つ、後ろに2つ付いています。"}, {"t": 633.2, "x": "アクアは前に1つ、後ろに2つです。"}, {"t": 636.7, "x": "ここで、2台に足したい物を足してくらべ直してみます。"}, {"t": 641.2, "x": "アクアのZにシートヒーターの組み合わせを足すと、292万500円です。"}, {"t": 647.7666666666667, "x": "プリウスのGに上から見るカメラを足すと、338万4700円です。"}, {"t": 654.4, "x": "それでも差は46万4200円あり、ほとんど縮まりません。"}, {"t": 661.5333333333333, "x": "続いて、2台のどちらにも付いている安全の装備です。"}, {"t": 665.9333333333333, "x": "前の車や人にぶつかりそうな時に、自分でブレーキをかける仕組みは両方にあります。"}, {"t": 672.4, "x": "夜の歩く人と自転車も見つけると、どちらの表にも書かれています。"}, {"t": 677.6666666666666, "x": "高速道路で前の車についていく仕組みも2台とも初めから付いています。"}, {"t": 682.9666666666667, "x": "白い線からはみ出さないようにハンドルの動きを助ける働きも両方にあります。"}, {"t": 688.7, "x": "道路の標識を読み取って知らせる働きも共通です。"}, {"t": 692.6666666666666, "x": "信号で前の車が動いたのに気づかない時に知らせる働きも2台にあります。"}, {"t": 698.4666666666667, "x": "人の近くやカーブの手前でブレーキを少し助ける働きも同じです。"}, {"t": 703.7333333333333, "x": "運転するかたが急に具合を悪くした時に、車を止めるよう助ける仕組みも共通です。"}, {"t": 710.2, "x": "斜め後ろから近づく車を鏡のランプで知らせる仕組みも両方にあります。"}, {"t": 716.1666666666666, "x": "車を降りようとドアを開ける時に、後ろから来る自転車を知らせる働きも同じです。"}, {"t": 722.4, "x": "駐車場で、壁や後ろを通る車や人に気づいてブレーキをかける仕組みもあります。"}, {"t": 728.6, "x": "体を守る袋は、ハンドルと助手席、前の席の横、窓ぞいに2台ともあります。"}, {"t": 735.6333333333333, "x": "プリウスには、運転席のひざの前にも袋が付いています。"}, {"t": 740.2333333333333, "x": "アクアの表には、ひざの前の袋は書かれていません。"}, {"t": 744.4333333333333, "x": "止めておくブレーキはどちらもスイッチでかける形です。"}, {"t": 748.9, "x": "赤信号で足を離しても、車が動かないでいる働きも2台にあります。"}, {"t": 754.5, "x": "急にアクセルを踏みこんだ時に速さをおさえる装置は、どちらもお店で付ける物です。"}, {"t": 760.9666666666667, "x": "安全の中身は、2台でほとんどそろっていると言ってよいでしょう。"}, {"t": 767.2333333333333, "x": "では今日のお話をまとめます。"}, {"t": 769.9, "x": "町の中で毎日乗る70代のかたには、アクアのZを勧めます。"}, {"t": 775.6666666666666, "x": "理由の1つ目は、プリウスのGより46万6400円安いことです。"}, {"t": 782.2333333333333, "x": "2つ目は52センチ短く、8.5センチ細いので、車庫と細い道で楽なことです。"}, {"t": 789.3, "x": "3つ目は小回りが20センチ小さく、中の天井が6センチ高いことです。"}, {"t": 795.8333333333334, "x": "燃費も、信号の多い町の中の数字で7.5キロ上です。"}, {"t": 801.4666666666667, "x": "ドライブレコーダーと上から見るカメラが初めから付くのもアクアです。"}, {"t": 807.4666666666667, "x": "冬の朝が寒い地域なら、6万2700円の組み合わせを足してください。"}, {"t": 813.3333333333334, "x": "では、プリウスが似合うのはどんなかたでしょう。"}, {"t": 816.8333333333334, "x": "高速道路をよく走るかた、遠くの家族に会いに行くかたです。"}, {"t": 821.7333333333333, "x": "155馬力のエンジンのゆとりが、合流や上り坂で生きてきます。"}, {"t": 827.4666666666667, "x": "後ろに3人並んで乗ることが多いなら、7.5センチ広い中も効きます。"}, {"t": 833.4, "x": "お店へ行く前に、ご自分の車庫の幅と奥行きを巻き尺で測ってみてください。"}, {"t": 839.1666666666666, "x": "今日の数字は、12月のはじめにトヨタの諸元表と装備一覧表、値段のページから書き写しました。"}, {"t": 847.2, "x": "車は改良のたびに、値段も装備も少しずつ変わっていきます。"}, {"t": 852.1666666666666, "x": "ご契約の前に、お店でいちばん新しい表と見積もりを出してもらってください。"}, {"t": 857.9333333333333, "x": "今日のお話はここまでです。またお店の前でお待ちしています。"}], "w": 720, "h": 405, "n_cuts": 0, "noimage": true};
+const a=document.getElementById('a');
+const now=document.getElementById('now'), nl=document.getElementById('nextline');
+const pp=document.getElementById('pp'), sk=document.getElementById('sk');
+const tm=document.getElementById('tm'), bdg=document.getElementById('bdg');
+const SMOOTH=matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth';
+document.getElementById('ttl').innerHTML=D.name+
+  '<span class="meta">'+fmt(D.dur)+'　字幕'+D.subs.length+'　（音声＋字幕だけ）</span>';
+
+function fmt(s){s=Math.max(0,s|0);return (s/60|0)+':'+String(s%60).padStart(2,'0')}
+function subIdx(t){let lo=0,hi=D.subs.length-1,r=-1;
+  while(lo<=hi){const m=(lo+hi)>>1; if(D.subs[m].t<=t){r=m;lo=m+1}else hi=m-1} return r}
+
+let cur=-2;
+function paint(t){
+  const i=subIdx(t);
+  if(i!==cur){cur=i;
+    now.textContent = i<0 ? (D.subs.length?'（ここはまだ字幕がありません）'
+                                          :'（この回に字幕はありません）')
+                         : D.subs[i].x;
+    const n=D.subs[i+1]; nl.textContent = n ? '次　'+n.x : '';
+    bdg.textContent = D.subs.length ? '字幕 '+(i+1)+' / '+D.subs.length : '字幕なし';
+    mark('subs',i);
+  }
+  tm.textContent=fmt(t)+' / '+fmt(D.dur);
+  if(!sk.dragging) sk.value=Math.round(t/D.dur*1000);
+}
+function mark(pane,i){
+  const el=document.getElementById(pane);
+  if(el.dataset.on==i) return; el.dataset.on=i;
+  el.querySelectorAll('.on').forEach(x=>x.classList.remove('on'));
+  const t=el.children[i]; if(!t) return; t.classList.add('on');
+  if(!el.hidden){const r=t.offsetTop-el.clientHeight/2; el.scrollTo({top:r,behavior:SMOOTH})}
+}
+
+D.subs.forEach(s=>{const d=document.createElement('div');d.className='row';
+  d.innerHTML='<b></b><span></span>';
+  d.querySelector('b').textContent=fmt(s.t);
+  d.querySelector('span').textContent=s.x;
+  d.onclick=()=>go(s.t); document.getElementById('subs').appendChild(d)});
+const mk=document.getElementById('mk');
+D.subs.forEach(s=>{const i=document.createElement('i');
+  i.style.left=(s.t/D.dur*100)+'%'; mk.appendChild(i)});
+
+function go(t){a.currentTime=Math.min(Math.max(0,t)+0.01,Math.max(0.05,D.dur-0.05)); paint(a.currentTime)}
+pp.onclick=()=>a.paused?a.play():a.pause();
+const SPEEDS=[1,1.25,1.5,1.75,2,3,0.75],SPN=['等速','1.25倍','1.5倍','1.75倍','2倍','3倍','0.75倍'];
+let si=0; const sp=document.getElementById('sp');
+sp.onclick=()=>{si=(si+1)%SPEEDS.length; a.playbackRate=SPEEDS[si];
+  a.preservesPitch=a.mozPreservesPitch=a.webkitPreservesPitch=true; sp.textContent=SPN[si]};
+a.onplay=()=>pp.textContent='❚❚ 停止'; a.onpause=()=>pp.textContent='▶ 再生';
+a.ontimeupdate=()=>paint(a.currentTime);
+sk.oninput=()=>{sk.dragging=1; go(sk.value/1000*D.dur)};
+sk.onchange=()=>sk.dragging=0;
+document.getElementById('pv').onclick=()=>{const i=subIdx(a.currentTime);
+  go(i>0?D.subs[i-1].t:0)};
+document.getElementById('nx').onclick=()=>{const i=subIdx(a.currentTime);
+  if(i+1<D.subs.length) go(D.subs[i+1].t)};
+addEventListener('keydown',e=>{const k=e.key;
+  if(k===' '){e.preventDefault();pp.onclick()}
+  else if(k==='ArrowRight')go(a.currentTime+5); else if(k==='ArrowLeft')go(a.currentTime-5);
+  else if(k==='ArrowDown'){e.preventDefault();document.getElementById('nx').onclick()}
+  else if(k==='ArrowUp'){e.preventDefault();document.getElementById('pv').onclick()}
+  else if(k==='s'||k==='S')sp.onclick()});
+paint(0);
+</script>
