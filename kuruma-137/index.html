@@ -1,0 +1,133 @@
+<title>ノートとオーラどっち (1)</title>
+<style>
+:root{--bg:#f6f4f1;--panel:#fffefc;--ink:#1c1a19;--dim:#6e6862;--line:#e2ded7;--accent:#b8422f}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#17161a;--panel:#201e23;--ink:#ece8e4;--dim:#9b948d;--line:#33303a;--accent:#e0705a}}
+:root[data-theme="dark"]{--bg:#17161a;--panel:#201e23;--ink:#ece8e4;--dim:#9b948d;--line:#33303a;--accent:#e0705a}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);margin:0;-webkit-text-size-adjust:100%;
+  font:16px/1.7 -apple-system,BlinkMacSystemFont,"Hiragino Sans","Yu Gothic UI",sans-serif}
+.wrap{max-width:1000px;margin:0 auto;padding:16px}
+h1{font-size:17px;margin:4px 0 14px;font-weight:600;letter-spacing:.02em}
+.meta{color:var(--dim);font-size:13px;font-weight:400;margin-left:8px}
+.stage{background:var(--panel);border:1px solid var(--line);border-radius:12px;position:relative;
+  min-height:40vh;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:46px 20px 26px;box-shadow:0 2px 14px rgba(0,0,0,.10)}
+#now{margin:0;text-align:center;white-space:pre-wrap;word-break:break-word;font-weight:700;
+  font-size:clamp(23px,5.4vw,42px);line-height:1.5;letter-spacing:.01em}
+#nextline{margin:16px 0 0;text-align:center;white-space:pre-wrap;word-break:break-word;
+  color:var(--dim);font-size:clamp(13px,2.8vw,17px);line-height:1.6}
+.badge{position:absolute;left:12px;top:12px;background:rgba(127,127,127,.16);color:var(--dim);
+  font-size:12px;padding:3px 9px;border-radius:20px;line-height:1.6;letter-spacing:.04em}
+.bar{display:flex;align-items:center;gap:10px;margin:12px 0 6px;flex-wrap:wrap}
+button{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:8px;
+  padding:9px 14px;font-size:15px;cursor:pointer;font-family:inherit}
+button:active{transform:translateY(1px)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+button.play{background:var(--accent);color:#fff;border-color:transparent;min-width:80px;font-weight:600}
+.time{font-variant-numeric:tabular-nums;color:var(--dim);font-size:13px;margin-left:auto}
+input[type=range]{width:100%;accent-color:var(--accent)}
+.marks{position:relative;height:7px;margin:2px 0 14px}
+.marks i{position:absolute;top:0;width:1px;height:7px;background:var(--line)}
+.tabs{display:flex;gap:6px;margin:18px 0 10px;border-bottom:1px solid var(--line)}
+.tabs button{border:0;border-bottom:2px solid transparent;border-radius:0;background:none;
+  color:var(--ink);padding:7px 12px;font-weight:600}
+.list{max-height:46vh;overflow:auto;border:1px solid var(--line);border-radius:10px;background:var(--panel);
+  -webkit-overflow-scrolling:touch}
+.row{display:flex;gap:12px;padding:11px 14px;border-bottom:1px solid var(--line);cursor:pointer}
+.row:last-child{border-bottom:0}
+.row:hover{background:rgba(127,127,127,.07)}
+.row.on{background:rgba(184,66,47,.12)}
+.row b{color:var(--dim);font-variant-numeric:tabular-nums;font-weight:500;font-size:13px;
+  min-width:48px;flex:none;padding-top:2px}
+.row span{white-space:pre-wrap;flex:1;font-size:16px;line-height:1.65}
+.tip{color:var(--dim);font-size:12.5px;margin:10px 2px 0}
+@media(max-width:620px){.wrap{padding:10px}.time{font-size:12px}
+  .bar button{padding:9px 11px;font-size:14px}.stage{padding:42px 14px 22px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style>
+<div class="wrap">
+<h1 id="ttl"></h1>
+<div class="stage"><div class="badge" id="bdg"></div>
+  <p id="now"></p><p id="nextline"></p></div>
+<div class="bar">
+  <button class="play" id="pp">▶ 再生</button>
+  <button id="pv">◀ 前の字幕</button>
+  <button id="nx">次の字幕 ▶</button>
+  <button id="sp">等速</button>
+  <span class="time" id="tm">0:00 / 0:00</span>
+</div>
+<input type="range" id="sk" min="0" max="1000" value="0">
+<div class="marks" id="mk"></div>
+<div class="tabs"><button class="on">字幕</button></div>
+<div class="list" id="subs"></div>
+<p class="tip">スペース＝再生/停止　←→＝5秒送り　↑↓＝字幕送り。字幕をタップするとそこへ飛びます。</p>
+</div>
+<audio id="a" src="audio.mp3" preload="auto"></audio>
+<script>
+const D={"name": "ノートとオーラどっち (1)", "file": "137_ノートとオーラどっち (1)", "dur": 843.3333125, "segs": [], "subs": [{"t": 0.0, "x": "こんにちは、「となりの車屋さん」の店長です。"}, {"t": 3.033333333333333, "x": "今日のお題は、日産のノートとノート オーラの2台です。"}, {"t": 7.666666666666667, "x": "結論から申し上げると、70代のかたにはノートを勧めます。"}, {"t": 12.666666666666666, "x": "形はXブラックエディションという1つに決めてください。"}, {"t": 16.633333333333333, "x": "オーラはノートと長さも中の広さも同じ、日産の兄弟の車です。"}, {"t": 22.166666666666668, "x": "日産はオーラを出した時、全く新しいプレミアムコンパクトカーと発表しました。"}, {"t": 28.1, "x": "名前には見る人を惹きつける上質な車にしたいという思いがこめられています。"}, {"t": 34.0, "x": "今のホームページの見出しでは、短くオーラと書かれています。"}, {"t": 38.8, "x": "今日はこの車をオーラと呼んで話を進めます。"}, {"t": 42.63333333333333, "x": "いちばん手ごろな形どうしでも、2台の値段は45万円近く開きます。"}, {"t": 48.8, "x": "その差を払う値打ちがあるのかというのが今日のお話です。"}, {"t": 52.733333333333334, "x": "オーラの売りの1つは、車のまわりを見張る目がそろっていることです。"}, {"t": 57.766666666666666, "x": "ところがその目の多くは、ノートでも10万円ほどの上乗せで付きます。"}, {"t": 63.03333333333333, "x": "値段と大きさ、走り、装備の順に見ていきましょう。"}, {"t": 68.66666666666667, "x": "最初はいちばん手ごろな形どうしの値段です。"}, {"t": 72.8, "x": "ノートのXは前のタイヤを回す形で239万9100円です。"}, {"t": 78.86666666666666, "x": "オーラのGは前のタイヤを回す形で284万9000円です。"}, {"t": 84.96666666666667, "x": "どちらもメーカー希望小売価格で、消費税が入った値段です。"}, {"t": 89.8, "x": "2台の差は44万9900円で、オーラのほうが高くなります。"}, {"t": 95.73333333333333, "x": "オーラには席の一部に本革を使ったGレザーエディションもあります。"}, {"t": 100.4, "x": "こちらは295万1300円で、ノートのXとの差は55万2200円まで開きます。"}, {"t": 108.66666666666667, "x": "オーラの四輪駆動のGフォーは309万6500円です。"}, {"t": 113.73333333333333, "x": "前のタイヤを回すGとの差は24万7500円です。"}, {"t": 119.0, "x": "ノートの値段は2026年8月に、物流費や原材料の高騰を理由に改められました。"}, {"t": 126.4, "x": "同じ時に2台にはブラックエディションという形が加わりました。"}, {"t": 131.23333333333332, "x": "ノートのXブラックエディションは249万9200円です。"}, {"t": 136.66666666666666, "x": "ノートのXより10万100円高い形です。"}, {"t": 140.4, "x": "それでもオーラのGとの差は、34万9800円まで縮まります。"}, {"t": 146.36666666666667, "x": "この10万円で何が付くのかは、あとの章でくわしくお話しします。"}, {"t": 153.13333333333333, "x": "次は外から見た大きさです。"}, {"t": 155.66666666666666, "x": "長さは2台とも4045ミリでぴったり同じです。"}, {"t": 160.03333333333333, "x": "前と後ろのタイヤの間も、2台とも2580ミリでそろっています。"}, {"t": 165.9, "x": "違うのは幅で、ノートは1695ミリ、オーラは1735ミリです。"}, {"t": 172.93333333333334, "x": "オーラのほうが4センチ広い計算です。"}, {"t": 176.2, "x": "幅が1700ミリを超えると、ナンバーは3ナンバーになります。"}, {"t": 181.3, "x": "ですからオーラは3ナンバーの車で、ノートは5ナンバーの車です。"}, {"t": 186.36666666666667, "x": "ただし毎年の自動車税は、エンジンの大きさなどで決まる仕組みです。"}, {"t": 191.26666666666668, "x": "2台とも同じ発電用のエンジンなので税金の区分は変わりません。"}, {"t": 196.33333333333334, "x": "屋根までの高さはノートが1520ミリで、オーラが1525ミリです。"}, {"t": 202.9, "x": "高さの差は5ミリなので、立体の駐車場で困る差ではありません。"}, {"t": 208.0, "x": "古い家の車庫や細い路地のすれ違いでは、この4センチが効いてきます。"}, {"t": 213.33333333333334, "x": "車庫の内側の幅を一度メジャーで測っておくと安心です。"}, {"t": 217.86666666666667, "x": "鍵をかけるとドアミラーが自動でたたまれる作りは、2台に共通です。"}, {"t": 224.96666666666667, "x": "では車の中です。"}, {"t": 226.96666666666667, "x": "日産の表では中の長さと幅と高さが、2台ともまったく同じ数字です。"}, {"t": 233.13333333333333, "x": "外の幅はオーラが広いのに、中の幅は2台とも1445ミリです。"}, {"t": 239.46666666666667, "x": "オーラの広い4センチは、中のゆとりには回っていないわけです。"}, {"t": 244.53333333333333, "x": "乗れる人の数も2台とも5人です。"}, {"t": 247.83333333333334, "x": "後ろの席は2台とも6対4に分けて倒せて、背もたれの角度も変えられます。"}, {"t": 253.93333333333334, "x": "後ろの席の左右には、乗り降りで握る取っ手も付いています。"}, {"t": 258.6666666666667, "x": "運転席の高さを変えるレバーも2台に付いています。"}, {"t": 262.56666666666666, "x": "ハンドルは2台とも上下と前後に位置を合わせられます。"}, {"t": 266.53333333333336, "x": "違いが出るのは座る面の生地と、まわりの飾りです。"}, {"t": 271.2, "x": "ノートのXはしま模様の織物と合成の革を組み合わせた席です。"}, {"t": 276.9, "x": "オーラのGは模様を織りこんだ織物と合成の革の組み合わせです。"}, {"t": 282.43333333333334, "x": "オーラはひじを置く所や前の板にも、ツイード調の織物を張っています。"}, {"t": 288.3, "x": "前の板の下側と真ん中の物入れは、オーラが木目調で明かりも入ります。"}, {"t": 294.4, "x": "前のドアの内側にもオーラは明かりが付いています。"}, {"t": 299.4, "x": "広さで選ぶなら2台に差はありません。"}, {"t": 302.56666666666666, "x": "差があるのは目と手が触れる所の上等さです。"}, {"t": 307.8333333333333, "x": "ここからは走りの違いです。"}, {"t": 310.3333333333333, "x": "2台とも日産がe-POWERと呼ぶ仕組みで走ります。"}, {"t": 314.1333333333333, "x": "エンジンが電気を作り、その電気でモーターが車を進めます。"}, {"t": 319.1666666666667, "x": "電気を作るエンジンは2台とも同じ形で、力は82馬力です。"}, {"t": 324.76666666666665, "x": "違うのは前のタイヤを回すモーターの強さです。"}, {"t": 328.46666666666664, "x": "モーターの力はノートが116馬力で、オーラは136馬力です。"}, {"t": 334.93333333333334, "x": "押し出す力の数字も、ノートの280に対してオーラは300です。"}, {"t": 341.26666666666665, "x": "日産はオーラについて、右折や合流で素早く走り出せると案内しています。"}, {"t": 346.8666666666667, "x": "一方で車の重さは、ノートのXが1230キロでオーラのGが1270キロです。"}, {"t": 354.06666666666666, "x": "オーラのほうが40キロ重くなっています。"}, {"t": 357.23333333333335, "x": "燃費の試験の数字は、ノートが1リットルで28.4キロです。"}, {"t": 362.6, "x": "オーラは27.2キロで差は1.2キロです。"}, {"t": 367.1666666666667, "x": "ガソリンのタンクは2台とも36リットルです。"}, {"t": 371.0, "x": "入れるガソリンはどちらもレギュラーです。"}, {"t": 374.0, "x": "四輪駆動の形では後ろにもモーターが付き、その力は2台とも68馬力です。"}, {"t": 381.1, "x": "町の中をゆっくり走るなら、この力の差を感じる場面は多くありません。"}, {"t": 387.1666666666667, "x": "高速道路の合流が多いかたなら、オーラの力強さは心強いはずです。"}, {"t": 394.3666666666667, "x": "オーラが上等と言われる理由の1つが静かさです。"}, {"t": 398.1666666666667, "x": "オーラの前のドアのガラスには、音をさえぎる作りのガラスが使われています。"}, {"t": 403.76666666666665, "x": "ノートの前のドアのガラスには、音をさえぎるという書きこみはありません。"}, {"t": 409.0, "x": "日産はオーラを出した時、屋根やドアにも音を防ぐ手当てをしたと発表しました。"}, {"t": 415.1, "x": "隣の人の声が聞き取りやすい静かさは、年を重ねるほどありがたいものです。"}, {"t": 421.0, "x": "オーラのGでは、注文の時にBOSEの音の装置を選ぶこともできます。"}, {"t": 426.3, "x": "前の席の頭の横にもスピーカーが入る作りです。"}, {"t": 430.3666666666667, "x": "タイヤの大きさも違います。"}, {"t": 432.6666666666667, "x": "ノートのXは16インチで、オーラは17インチのアルミのホイールです。"}, {"t": 437.93333333333334, "x": "オーラのタイヤは幅が205ミリで、ノートの185ミリより2センチ太い作りです。"}, {"t": 444.8333333333333, "x": "左右のタイヤの間の幅もオーラのほうが2センチ広くなっています。"}, {"t": 449.56666666666666, "x": "車の底と地面のすき間は、ノートの前輪駆動が135ミリです。"}, {"t": 455.4, "x": "オーラは145ミリで、こちらのほうが1センチ高くなっています。"}, {"t": 460.3333333333333, "x": "静かさは数字ではくらべにくいので、試乗で同じ道を走ってみてください。"}, {"t": 465.96666666666664, "x": "窓を閉めて隣の人と話してみるのが、いちばん分かりやすい確かめ方です。"}, {"t": 473.2, "x": "大きなタイヤを履くオーラには、気をつけたいこともあります。"}, {"t": 477.23333333333335, "x": "ハンドルをいっぱいに切って回る時の数字は、ノートが4.9メートルです。"}, {"t": 483.0, "x": "オーラは5.2メートルで、ノートより大きな円を描いて回ります。"}, {"t": 488.1666666666667, "x": "四輪駆動の形でもこの数字は2台とも変わりません。"}, {"t": 492.56666666666666, "x": "家の前の道で向きを変える時に、オーラは切り返しが1回増えることがあります。"}, {"t": 498.3666666666667, "x": "駐車場の白い線の中でまっすぐに直す回数にも、差が出るかもしれません。"}, {"t": 503.8333333333333, "x": "幅が4センチ広いことと合わせると、せまい所ではノートのほうが楽です。"}, {"t": 509.56666666666666, "x": "毎日通る道が細いかたは、ここを大事に考えてください。"}, {"t": 514.3666666666667, "x": "反対に広い道と広い駐車場が中心なら、気にならない差でしょう。"}, {"t": 521.1333333333333, "x": "ここが今日いちばんお伝えしたいところです。"}, {"t": 524.1, "x": "オーラのGには、車のまわりを見張る目が最初からそろっています。"}, {"t": 528.9666666666667, "x": "1つ目は車を真上から見下ろしたような映像を映す仕組みです。"}, {"t": 533.6333333333333, "x": "まわりで動く人や自転車がいると、表示とブザーで知らせてくれます。"}, {"t": 538.7, "x": "2つ目は後ろのカメラの映像を映すルームミラーです。"}, {"t": 542.8, "x": "後ろの席に人や荷物があっても、後ろの様子がよく見えます。"}, {"t": 547.5666666666667, "x": "3つ目は後ろの斜めを走る車を知らせる働きです。"}, {"t": 551.8666666666667, "x": "車線を変えようとした時に隣に車がいると、警報で知らせます。"}, {"t": 556.9333333333333, "x": "そのまま寄ろうとすると、元の車線へ戻す向きに力をかけてくれます。"}, {"t": 562.1666666666666, "x": "4つ目はバックで出る時に、横から近づく車をブザーで知らせる働きです。"}, {"t": 568.1666666666666, "x": "見通しの悪い駐車場から後ろ向きに出る時に心強い装備です。"}, {"t": 573.2, "x": "霧の日に前を照らすライトも、オーラには最初から付いています。"}, {"t": 578.2666666666667, "x": "運転席の前の速さなどを映す画面は、オーラが12.3インチです。"}, {"t": 584.3666666666667, "x": "ノートのXは7インチなので、オーラの画面はずいぶん大きく見えます。"}, {"t": 589.6333333333333, "x": "日産は真ん中の表示を大きく映す切りかえもできると案内しています。"}, {"t": 594.5333333333333, "x": "運転席を電気で動かす席は、オーラのGでは注文の時に選ぶ装備です。"}, {"t": 602.1666666666666, "x": "では、ノートにはこの目は付かないのでしょうか。"}, {"t": 605.6666666666666, "x": "ノートのXでは、まわりを見張る目は注文の時に選ぶセットの追加装備です。"}, {"t": 611.9666666666667, "x": "ところがXブラックエディションでは話が変わります。"}, {"t": 615.6, "x": "真上から見る映像と、カメラを映すルームミラーが最初から付いています。"}, {"t": 621.3, "x": "後ろの斜めの車と、バックの時に横から来る車を知らせる働きも付きます。"}, {"t": 627.0666666666667, "x": "外の飾りを黒でそろえ、中も黒を基調にした作りです。"}, {"t": 632.2, "x": "値段はさきほどお話しした249万9200円です。"}, {"t": 637.3333333333334, "x": "オーラのGとくらべると、まだ34万9800円安い計算です。"}, {"t": 643.5, "x": "ぶつかりそうな時に自分でブレーキをかける仕組みは、2台とも全部の形にあります。"}, {"t": 649.7666666666667, "x": "アクセルとブレーキの踏み間違いに備える仕組みも、2台とも全部に付きます。"}, {"t": 655.0333333333333, "x": "後ろの席に物を置いたまま降りると知らせる働きも、2台とも全部にあります。"}, {"t": 661.2, "x": "体を守る袋は2台とも前の席と運転席のひざの前、横と窓ぞいにあります。"}, {"t": 668.2333333333333, "x": "高速道路で前の車についていく仕組みは、2台とも注文の時の追加装備です。"}, {"t": 674.4333333333333, "x": "セットの装備の値段は日産の装備の表には載っていません。"}, {"t": 678.9666666666667, "x": "付けたい物を決めたら、お店で見積もりをもらってくらべてください。"}, {"t": 685.1333333333333, "x": "ノートのXブラックエディションにも足りない所が1つあります。"}, {"t": 689.4666666666667, "x": "ハンドルを温める仕組みと前の席を温める仕組みです。"}, {"t": 694.0, "x": "オーラは2026年8月の改良で、前のタイヤを回す形にもこの2つが付きました。"}, {"t": 701.1666666666666, "x": "ノートの四輪駆動の形には、この2つが最初から付いています。"}, {"t": 706.5, "x": "ところがノートの前のタイヤを回すXには、この2つは選べません。"}, {"t": 711.8333333333334, "x": "Xブラックエディションなら、寒い土地向けのセットを注文の時に選べば付きます。"}, {"t": 717.8, "x": "手や腰が冷えやすいかたには、うれしい装備です。"}, {"t": 721.6666666666666, "x": "雪の多い土地で四輪駆動を選ぶなら、話は少し変わります。"}, {"t": 726.8, "x": "オーラの四輪駆動は燃費が1リットルで22.7キロです。"}, {"t": 732.0, "x": "ノートの四輪駆動は23.8キロで、2つのヒーターも初めから付いています。"}, {"t": 738.2333333333333, "x": "重さはオーラの四輪駆動が1380キロで、ノートの四輪駆動は1350キロです。"}, {"t": 746.6333333333333, "x": "雪の土地ならノートの四輪駆動で、温める仕組みの心配はいりません。"}, {"t": 752.4, "x": "ノートの四輪駆動の値段は、買う前にお店で必ず確かめてください。"}, {"t": 759.2, "x": "では今日のお話をまとめます。"}, {"t": 761.7666666666667, "x": "70代のかたに勧めるのは、ノートのXブラックエディションです。"}, {"t": 766.5666666666667, "x": "理由の1つ目は、オーラのGより34万9800円安いことです。"}, {"t": 772.7333333333333, "x": "2つ目は、まわりを見張る目がオーラと同じように最初からそろうことです。"}, {"t": 778.6333333333333, "x": "3つ目は幅が4センチせまく、小回りの数字も小さいことです。"}, {"t": 783.8333333333334, "x": "中の広さは2台ともまったく同じです。"}, {"t": 787.1, "x": "一方でオーラが合うかたもはっきりいます。"}, {"t": 790.2666666666667, "x": "高速道路をよく走り、静かさと力強い走り出しを大事にしたいかたです。"}, {"t": 796.2333333333333, "x": "冬のヒーターや大きな画面まで、最初からそろえたいかたにも向きます。"}, {"t": 801.5, "x": "その場合は車庫の幅と、ふだん曲がる角に余裕があるか確かめてください。"}, {"t": 807.4666666666667, "x": "オーラの差額で買えるのは、静かさと力と冬の暖かさだと考えてください。"}, {"t": 813.5, "x": "迷った時は2台を同じ日に試乗して、窓を閉めた中の静かさをくらべてください。"}, {"t": 819.9, "x": "ノートとオーラの数字は、12月の初めに日産の表と値段の案内で調べたものです。"}, {"t": 827.1666666666666, "x": "日産は毎年のように手を入れるので、中身が変わっている時もあります。"}, {"t": 832.6, "x": "はんこを押す前に、販売店で最新の表を手元にもらっておきましょう。"}, {"t": 837.6666666666666, "x": "今日のお話はここまでです。またお店の前でお待ちしています。"}], "w": 720, "h": 405, "n_cuts": 0, "noimage": true};
+const a=document.getElementById('a');
+const now=document.getElementById('now'), nl=document.getElementById('nextline');
+const pp=document.getElementById('pp'), sk=document.getElementById('sk');
+const tm=document.getElementById('tm'), bdg=document.getElementById('bdg');
+const SMOOTH=matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth';
+document.getElementById('ttl').innerHTML=D.name+
+  '<span class="meta">'+fmt(D.dur)+'　字幕'+D.subs.length+'　（音声＋字幕だけ）</span>';
+
+function fmt(s){s=Math.max(0,s|0);return (s/60|0)+':'+String(s%60).padStart(2,'0')}
+function subIdx(t){let lo=0,hi=D.subs.length-1,r=-1;
+  while(lo<=hi){const m=(lo+hi)>>1; if(D.subs[m].t<=t){r=m;lo=m+1}else hi=m-1} return r}
+
+let cur=-2;
+function paint(t){
+  const i=subIdx(t);
+  if(i!==cur){cur=i;
+    now.textContent = i<0 ? (D.subs.length?'（ここはまだ字幕がありません）'
+                                          :'（この回に字幕はありません）')
+                         : D.subs[i].x;
+    const n=D.subs[i+1]; nl.textContent = n ? '次　'+n.x : '';
+    bdg.textContent = D.subs.length ? '字幕 '+(i+1)+' / '+D.subs.length : '字幕なし';
+    mark('subs',i);
+  }
+  tm.textContent=fmt(t)+' / '+fmt(D.dur);
+  if(!sk.dragging) sk.value=Math.round(t/D.dur*1000);
+}
+function mark(pane,i){
+  const el=document.getElementById(pane);
+  if(el.dataset.on==i) return; el.dataset.on=i;
+  el.querySelectorAll('.on').forEach(x=>x.classList.remove('on'));
+  const t=el.children[i]; if(!t) return; t.classList.add('on');
+  if(!el.hidden){const r=t.offsetTop-el.clientHeight/2; el.scrollTo({top:r,behavior:SMOOTH})}
+}
+
+D.subs.forEach(s=>{const d=document.createElement('div');d.className='row';
+  d.innerHTML='<b></b><span></span>';
+  d.querySelector('b').textContent=fmt(s.t);
+  d.querySelector('span').textContent=s.x;
+  d.onclick=()=>go(s.t); document.getElementById('subs').appendChild(d)});
+const mk=document.getElementById('mk');
+D.subs.forEach(s=>{const i=document.createElement('i');
+  i.style.left=(s.t/D.dur*100)+'%'; mk.appendChild(i)});
+
+function go(t){a.currentTime=Math.min(Math.max(0,t)+0.01,Math.max(0.05,D.dur-0.05)); paint(a.currentTime)}
+pp.onclick=()=>a.paused?a.play():a.pause();
+const SPEEDS=[1,1.25,1.5,1.75,2,3,0.75],SPN=['等速','1.25倍','1.5倍','1.75倍','2倍','3倍','0.75倍'];
+let si=0; const sp=document.getElementById('sp');
+sp.onclick=()=>{si=(si+1)%SPEEDS.length; a.playbackRate=SPEEDS[si];
+  a.preservesPitch=a.mozPreservesPitch=a.webkitPreservesPitch=true; sp.textContent=SPN[si]};
+a.onplay=()=>pp.textContent='❚❚ 停止'; a.onpause=()=>pp.textContent='▶ 再生';
+a.ontimeupdate=()=>paint(a.currentTime);
+sk.oninput=()=>{sk.dragging=1; go(sk.value/1000*D.dur)};
+sk.onchange=()=>sk.dragging=0;
+document.getElementById('pv').onclick=()=>{const i=subIdx(a.currentTime);
+  go(i>0?D.subs[i-1].t:0)};
+document.getElementById('nx').onclick=()=>{const i=subIdx(a.currentTime);
+  if(i+1<D.subs.length) go(D.subs[i+1].t)};
+addEventListener('keydown',e=>{const k=e.key;
+  if(k===' '){e.preventDefault();pp.onclick()}
+  else if(k==='ArrowRight')go(a.currentTime+5); else if(k==='ArrowLeft')go(a.currentTime-5);
+  else if(k==='ArrowDown'){e.preventDefault();document.getElementById('nx').onclick()}
+  else if(k==='ArrowUp'){e.preventDefault();document.getElementById('pv').onclick()}
+  else if(k==='s'||k==='S')sp.onclick()});
+paint(0);
+</script>
